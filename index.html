@@ -3,189 +3,402 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SportsBook Seat & Snack Booking</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SportsBook Stadium Booking</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0a1710;color:white;font-family:Arial}
-header{padding:18px 5%;background:#14291c;display:flex;justify-content:space-between;align-items:center}
-h1 span{color:#c8f169}
-main{max-width:1000px;margin:auto;padding:22px}
-.panel{background:#14291c;padding:20px;border-radius:14px;margin-bottom:18px}
-label{display:block;margin:12px 0 6px;color:#c3d0c5}
-input,select{width:100%;padding:12px;border-radius:7px;border:1px solid #48604b;background:#0b1b11;color:white}
-button{border:0;border-radius:7px;padding:11px 15px;cursor:pointer;font-weight:bold}
-.primary{background:#c8f169;color:#142016}
-.seats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;max-width:400px;margin:20px auto}
-.seat{background:#31583c;color:white}
-.seat.selected{background:#c8f169;color:#102016}
-.seat.booked{background:#963f3f;color:white;cursor:not-allowed}
-.screen{background:#dcebdc;color:#142016;text-align:center;padding:9px;border-radius:50% 50% 5px 5px;max-width:300px;margin:20px auto}
-.legend{display:flex;gap:15px;justify-content:center;flex-wrap:wrap;font-size:12px;color:#cbd8cc}
-.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
-.snacks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.snack{background:#203b29;padding:12px;border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.snack input{width:65px}
-.summary p{display:flex;justify-content:space-between;border-bottom:1px solid #39513d;padding:9px 0}
-.total{font-size:23px;color:#c8f169;font-weight:bold}
-#ticket{display:none;background:white;color:#17251b;padding:20px;border-radius:10px;margin-top:20px}
-#ticket h2{text-align:center}
-#qr{text-align:center;margin:15px}
-.small{font-size:12px;color:#b9c9bb}
-@media(max-width:550px){.snacks{grid-template-columns:1fr}.seats{gap:6px}.seat{padding:10px 2px;font-size:12px}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#101713;color:#fff;font-family:Arial,sans-serif}
+header{
+ background:#19271f;padding:16px 5%;display:flex;
+ justify-content:space-between;align-items:center;
+ flex-wrap:wrap;gap:12px;position:sticky;top:0;z-index:10
+}
+.logo{font-size:25px;font-weight:bold;color:#c8f169}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{border:0;padding:11px 15px;border-radius:8px;
+ cursor:pointer;font-weight:bold}
+.primary{background:#c8f169;color:#142019}
+.secondary{background:#304438;color:white}
+.danger{background:#a43e3e;color:white}
+main{max-width:1150px;margin:auto;padding:22px 15px}
+h1{font-size:28px;margin-bottom:12px}
+h2{margin:23px 0 14px}
+p{color:#b9c7bd;line-height:1.5}
+.hidden{display:none!important}
+.panel,.filters{
+ background:#1b2921;padding:18px;border-radius:15px;margin-bottom:18px
+}
+input,select{
+ width:100%;padding:12px;margin:7px 0;
+ background:#26372e;color:white;border:1px solid #506052;border-radius:8px
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+.stadium{background:#1c2b22;border-radius:13px;overflow:hidden}
+.stadium-image{
+ height:145px;background:linear-gradient(135deg,#245b38,#101c15);
+ display:flex;align-items:center;justify-content:center;font-size:65px
+}
+.stadium-info{padding:15px}
+.stadium-info h3{margin-bottom:8px}
+.price{color:#c8f169;font-weight:bold;margin:12px 0}
+.tag{display:inline-block;background:#304b38;padding:5px 9px;border-radius:15px;font-size:12px}
+
+/* 360 viewer */
+.viewer{
+ position:relative;height:340px;overflow:hidden;
+ border-radius:15px;background:#13231a;
+ border:2px solid #415b48;cursor:grab;
+ touch-action:pan-y;
+}
+.viewer:active{cursor:grabbing}
+.panorama{
+ position:absolute;inset:0;
+ width:200%;height:100%;
+ background:
+ linear-gradient(to bottom,transparent 48%,#174b2b 49%,#174b2b 100%),
+ repeating-linear-gradient(90deg,
+ #1b3d2b 0px,#1b3d2b 100px,
+ #274b32 100px,#274b32 200px);
+ transition:none;
+}
+.panorama:before{
+ content:"";position:absolute;left:0;right:0;top:0;height:55%;
+ background:
+ repeating-linear-gradient(90deg,
+ #53695a 0 4px,transparent 4px 120px),
+ linear-gradient(#263a30,#53675a);
+ opacity:.8;
+ clip-path:polygon(0 15%,100% 15%,100% 100%,0 100%);
+}
+.panorama:after{
+ content:"";position:absolute;top:55%;left:0;width:100%;height:4px;
+ background:white;opacity:.8;
+}
+.viewer-overlay{
+ position:absolute;bottom:15px;left:0;right:0;
+ text-align:center;text-shadow:0 2px 5px black;
+ font-weight:bold;pointer-events:none;
+}
+.viewer-label{
+ position:absolute;top:12px;left:12px;
+ background:#0009;padding:9px;border-radius:8px;
+ font-size:13px
+}
+.viewer-help{
+ position:absolute;top:12px;right:12px;
+ background:#0009;padding:9px;border-radius:8px;
+ font-size:12px
+}
+.view-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* seats */
+.seats{
+ display:grid;grid-template-columns:repeat(8,1fr);
+ gap:8px;max-width:490px;margin:20px auto
+}
+.seat{background:#c8f169;color:#142019;padding:12px 2px;font-size:12px}
+.seat.selected{background:#299bf0;color:white}
+.seat.booked{background:#dc5555;color:white;cursor:not-allowed}
+.seat-legend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}
+.dot{width:12px;height:12px;display:inline-block;border-radius:3px;margin-right:5px}
+
+/* snacks */
+.snack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.snack{
+ background:#293a30;padding:14px;border-radius:11px;
+ display:flex;justify-content:space-between;align-items:center;gap:8px
+}
+.snack-name{font-weight:bold}
+.snack-price{font-size:13px;color:#c8f169;margin-top:5px}
+.quantity{display:flex;align-items:center;gap:8px}
+.quantity button{padding:7px 11px}
+.total{font-size:24px;color:#c8f169;font-weight:bold;margin:18px 0}
+.booking{background:#293a30;padding:15px;border-radius:10px;margin:10px 0}
+#qr{background:white;padding:12px;width:max-content;margin:15px auto}
+#qr img{width:180px;height:180px;display:block}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+td,th{padding:10px;border-bottom:1px solid #405044;text-align:left}
+footer{text-align:center;padding:25px;color:#829087}
+@media(max-width:500px){
+ .seats{gap:5px}
+ .seat{padding:10px 1px;font-size:10px}
+ .viewer{height:260px}
+}
+@media print{
+ header,footer,.no-print{display:none!important}
+ body{background:white;color:black}
+ .panel{background:white;color:black}
+ p{color:#333}
+}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 
 <body>
+
 <header>
-<h1>SPORTS<span>BOOK</span></h1>
-<span>Stadium Booking</span>
+ <div class="logo">⚽ SportsBook</div>
+ <nav>
+  <button class="secondary" onclick="showPage('home')">Home</button>
+  <button class="secondary" onclick="showPage('bookings')">My Bookings</button>
+  <button class="secondary" onclick="showPage('admin')">Admin</button>
+ </nav>
 </header>
 
 <main>
-<div class="panel">
-<h2>1. Select Stadium</h2>
-<label>Choose stadium</label>
-<select id="venue">
-<option value="">Select a stadium</option>
-<option>M. Chinnaswamy Stadium - Bengaluru</option>
-<option>Sree Kanteerava Stadium - Bengaluru</option>
-<option>Wankhede Stadium - Mumbai</option>
-<option>Narendra Modi Stadium - Ahmedabad</option>
-<option>Eden Gardens - Kolkata</option>
-<option>Chepauk Stadium - Chennai</option>
-<option>Greenfield Stadium - Thiruvananthapuram</option>
-</select>
 
-<label>Booking date</label>
-<input type="date" id="date" required>
+<!-- HOME -->
+<section id="home">
+ <div class="panel">
+  <h1>Book Your Stadium Experience 🏟️</h1>
+  <p>Choose your stadium, select your favourite seat, enjoy the 360° view and order snacks.</p>
+ </div>
 
-<label>Time slot</label>
-<select id="slot">
-<option value="">Select time</option>
-<option>06:00 AM - 09:00 AM</option>
-<option>09:00 AM - 12:00 PM</option>
-<option>04:00 PM - 07:00 PM</option>
-<option>07:00 PM - 10:00 PM</option>
-</select>
-</div>
+ <div class="filters">
+  <h2>Search Stadium</h2>
+  <input id="search" placeholder="Search stadium..." oninput="renderStadiums()">
+  <select id="state" onchange="updateCities();renderStadiums()">
+   <option value="">All States</option>
+   <option>Karnataka</option>
+   <option>Maharashtra</option>
+   <option>Tamil Nadu</option>
+   <option>Telangana</option>
+   <option>Delhi</option>
+   <option>Kerala</option>
+  </select>
+  <select id="city" onchange="renderStadiums()">
+   <option value="">All Cities</option>
+  </select>
+ </div>
 
-<div class="panel">
-<h2>2. Select Your Seats</h2>
-<div class="screen">STADIUM / PLAYING AREA</div>
-<div class="legend">
-<span><i class="dot" style="background:#31583c"></i>Available</span>
-<span><i class="dot" style="background:#c8f169"></i>Selected</span>
-<span><i class="dot" style="background:#963f3f"></i>Booked</span>
-</div>
-<div class="seats" id="seatGrid"></div>
-<p>Selected seats: <b id="selectedSeats">None</b></p>
-<p>Price per seat: ₹200</p>
-</div>
+ <div id="stadiumList" class="grid"></div>
+</section>
 
-<div class="panel">
-<h2>3. Order Your Snacks 🍿</h2>
-<div class="snacks" id="snackMenu"></div>
-</div>
+<!-- STADIUM DETAILS -->
+<section id="details" class="hidden">
+ <button class="secondary no-print" onclick="showPage('home')">← Back to Stadiums</button>
 
-<div class="panel">
-<h2>4. Customer Details</h2>
-<label>Customer name</label>
-<input id="name" placeholder="Enter your name">
-<label>Email</label>
-<input id="email" type="email" placeholder="Enter email">
-<label>Mobile number</label>
-<input id="phone" type="tel" maxlength="10" placeholder="10-digit mobile number">
-</div>
+ <div class="panel">
+  <h1 id="stadiumName"></h1>
+  <p id="stadiumLocation"></p>
 
-<div class="panel summary">
-<h2>5. Booking Summary</h2>
-<p>Seat total <b>₹<span id="seatTotal">0</span></b></p>
-<p>Snack total <b>₹<span id="snackTotal">0</span></b></p>
-<p class="total">Grand total <span>₹<span id="grandTotal">0</span></span></p>
-<button class="primary" style="width:100%" id="confirm">CONFIRM BOOKING</button>
-</div>
+  <h2>360° Stadium Seat View</h2>
+  <p>Drag the screen left or right to explore the stadium surroundings.</p>
 
-<div id="ticket">
-<h2>SPORTSBOOK TICKET</h2>
-<h3 style="text-align:center;color:green">BOOKING CONFIRMED</h3>
-<hr>
-<div id="ticketDetails"></div>
-<div id="qr"></div>
-<p class="small" style="text-align:center">Demo ticket - not an official stadium admission pass.</p>
-<button class="primary" onclick="window.print()">PRINT TICKET</button>
-</div>
+  <div class="viewer" id="viewer">
+   <div class="panorama" id="panorama"></div>
+   <div class="viewer-label" id="viewerSeat">Select a seat</div>
+   <div class="viewer-help">↔ Drag to rotate</div>
+   <div class="viewer-overlay">🏟️ STADIUM VIEW</div>
+  </div>
 
-<div class="panel">
-<h2>My Bookings</h2>
-<div id="history"></div>
-</div>
+  <div class="view-controls no-print">
+   <button class="secondary" onclick="rotateView(-100)">↶ Rotate Left</button>
+   <button class="secondary" onclick="rotateView(100)">Rotate Right ↷</button>
+   <button class="secondary" onclick="resetView()">Reset View</button>
+  </div>
+
+  <p style="margin-top:10px;font-size:12px">
+   Note: This is an interactive 360-style demonstration view. A real panoramic stadium image can be connected for an actual photographic 360° experience.
+  </p>
+
+  <h2>Choose Ticket Category</h2>
+  <select id="category" onchange="updateTotal()">
+   <option value="200">General - ₹200</option>
+   <option value="350">Premium - ₹350</option>
+   <option value="500">VIP - ₹500</option>
+  </select>
+
+  <h2>Select Your Seats</h2>
+  <div class="seat-legend">
+   <span><i class="dot" style="background:#c8f169"></i>Available</span>
+   <span><i class="dot" style="background:#299bf0"></i>Selected</span>
+   <span><i class="dot" style="background:#dc5555"></i>Booked</span>
+  </div>
+  <div class="seats" id="seatGrid"></div>
+
+  <h2>🍿 Food & Snacks Ordering</h2>
+  <p>Select your snacks and increase or decrease the quantity.</p>
+  <div id="snackList" class="snack-grid"></div>
+
+  <h2>Order Summary</h2>
+  <div id="orderSummary"></div>
+
+  <div class="total" id="total">Total: ₹0</div>
+  <button class="primary" onclick="confirmBooking()">Confirm Booking</button>
+ </div>
+</section>
+
+<!-- CONFIRMATION -->
+<section id="confirmation" class="hidden">
+ <div class="panel" style="text-align:center">
+  <h1>🎉 Booking Confirmed!</h1>
+  <div id="ticketInfo"></div>
+  <div id="qr"></div>
+  <p>Present this QR code at the booking counter.</p>
+  <br>
+  <button class="primary" onclick="window.print()">Print Ticket</button>
+  <button class="secondary" onclick="showPage('bookings')">My Bookings</button>
+ </div>
+</section>
+
+<!-- BOOKINGS -->
+<section id="bookings" class="hidden">
+ <h1>My Bookings</h1>
+ <div id="bookingHistory"></div>
+</section>
+
+<!-- ADMIN -->
+<section id="admin" class="hidden">
+ <h1>Admin Dashboard</h1>
+ <div class="panel">
+  <h2>Booking Statistics</h2>
+  <h3 id="bookingCount"></h3>
+  <h3 id="revenue"></h3>
+  <div id="adminList"></div>
+ </div>
+</section>
+
 </main>
 
-<script>
-const SEAT_PRICE = 200;
+<footer>© 2026 SportsBook Stadium Booking Platform</footer>
 
-const snackData = [
- {id:"popcorn",name:"Popcorn",price:80,emoji:"🍿"},
- {id:"burger",name:"Burger",price:120,emoji:"🍔"},
- {id:"sandwich",name:"Sandwich",price:100,emoji:"🥪"},
- {id:"pizza",name:"Pizza",price:180,emoji:"🍕"},
- {id:"chips",name:"Chips",price:40,emoji:"🍟"},
- {id:"water",name:"Water Bottle",price:20,emoji:"💧"},
- {id:"juice",name:"Fruit Juice",price:60,emoji:"🧃"},
- {id:"coffee",name:"Coffee",price:50,emoji:"☕"}
+<script>
+"use strict";
+
+/* STADIUM DATA */
+const stadiums=[
+ {id:1,name:"M. Chinnaswamy Stadium",city:"Bengaluru",state:"Karnataka",type:"Cricket"},
+ {id:2,name:"Sree Kanteerava Stadium",city:"Bengaluru",state:"Karnataka",type:"Football"},
+ {id:3,name:"KSCA Hubli Cricket Ground",city:"Hubballi",state:"Karnataka",type:"Cricket"},
+ {id:4,name:"Wankhede Stadium",city:"Mumbai",state:"Maharashtra",type:"Cricket"},
+ {id:5,name:"DY Patil Stadium",city:"Navi Mumbai",state:"Maharashtra",type:"Football"},
+ {id:6,name:"M. A. Chidambaram Stadium",city:"Chennai",state:"Tamil Nadu",type:"Cricket"},
+ {id:7,name:"Jawaharlal Nehru Stadium",city:"Chennai",state:"Tamil Nadu",type:"Football"},
+ {id:8,name:"Rajiv Gandhi Stadium",city:"Hyderabad",state:"Telangana",type:"Cricket"},
+ {id:9,name:"Arun Jaitley Stadium",city:"Delhi",state:"Delhi",type:"Cricket"},
+ {id:10,name:"Greenfield Stadium",city:"Thiruvananthapuram",state:"Kerala",type:"Cricket"}
 ];
 
-let selectedSeats = [];
+/* SNACK DATA */
+const snacks=[
+ {id:"popcorn",name:"Popcorn",price:80,emoji:"🍿"},
+ {id:"burger",name:"Burger",price:120,emoji:"🍔"},
+ {id:"pizza",name:"Pizza",price:180,emoji:"🍕"},
+ {id:"coke",name:"Cold Drink",price:60,emoji:"🥤"},
+ {id:"fries",name:"French Fries",price:90,emoji:"🍟"},
+ {id:"sandwich",name:"Sandwich",price:100,emoji:"🥪"},
+ {id:"hotdog",name:"Hot Dog",price:140,emoji:"🌭"},
+ {id:"water",name:"Water Bottle",price:30,emoji:"💧"},
+ {id:"icecream",name:"Ice Cream",price:70,emoji:"🍦"},
+ {id:"nachos",name:"Nachos",price:110,emoji:"🧀"}
+];
 
-const $ = id => document.getElementById(id);
+let currentStadium=null;
+let selectedSeats=[];
+let snackOrders={};
+let rotation=0;
+let dragging=false;
+let lastX=0;
 
+/* STORAGE */
 function getBookings(){
- try{
-  return JSON.parse(localStorage.getItem("sportsbookBookings") || "[]");
- }catch{
-  return [];
- }
+ try{return JSON.parse(localStorage.getItem("sportsBookings")||"[]")}
+ catch(e){return []}
 }
-
 function saveBookings(data){
- localStorage.setItem("sportsbookBookings",JSON.stringify(data));
+ localStorage.setItem("sportsBookings",JSON.stringify(data));
 }
 
-function getKey(){
- return $("venue").value+"|"+$("date").value+"|"+$("slot").value;
+/* PAGE NAVIGATION */
+function showPage(page){
+ ["home","details","confirmation","bookings","admin"].forEach(id=>{
+  document.getElementById(id).classList.toggle("hidden",id!==page);
+ });
+ if(page==="bookings")renderBookings();
+ if(page==="admin")renderAdmin();
+ window.scrollTo(0,0);
 }
 
-function bookedSeats(){
- const key=getKey();
+/* STADIUM SEARCH */
+function renderStadiums(){
+ const search=document.getElementById("search").value.toLowerCase();
+ const state=document.getElementById("state").value;
+ const city=document.getElementById("city").value;
+
+ const filtered=stadiums.filter(s=>
+  s.name.toLowerCase().includes(search)&&
+  (!state||s.state===state)&&
+  (!city||s.city===city)
+ );
+
+ document.getElementById("stadiumList").innerHTML=
+ filtered.length?filtered.map(s=>`
+ <div class="stadium">
+  <div class="stadium-image">🏟️</div>
+  <div class="stadium-info">
+   <h3>${s.name}</h3>
+   <p>📍 ${s.city}, ${s.state}</p>
+   <span class="tag">${s.type}</span>
+   <div class="price">Tickets from ₹200</div>
+   <button class="primary" onclick="openStadium(${s.id})">Book Now</button>
+  </div>
+ </div>`).join(""):"<p>No stadiums found.</p>";
+}
+
+function updateCities(){
+ const state=document.getElementById("state").value;
+ const cities=[...new Set(stadiums.filter(s=>!state||s.state===state).map(s=>s.city))];
+ document.getElementById("city").innerHTML=
+ '<option value="">All Cities</option>'+
+ cities.map(c=>`<option>${c}</option>`).join("");
+}
+
+/* OPEN STADIUM */
+function openStadium(id){
+ currentStadium=stadiums.find(s=>s.id===id);
+ selectedSeats=[];
+ snackOrders={};
+
+ document.getElementById("stadiumName").textContent=currentStadium.name;
+ document.getElementById("stadiumLocation").textContent=
+ "📍 "+currentStadium.city+", "+currentStadium.state;
+
+ document.getElementById("category").value="200";
+ resetView();
+ renderSeats();
+ renderSnacks();
+ updateTotal();
+ showPage("details");
+}
+
+/* SEATS */
+function bookedSeatIds(){
  return getBookings()
-  .filter(b=>b.key===key)
-  .flatMap(b=>b.seats);
+ .filter(b=>b.stadiumId===currentStadium.id)
+ .flatMap(b=>b.seats);
 }
 
 function renderSeats(){
- const grid=$("seatGrid");
+ const booked=bookedSeatIds();
+ const grid=document.getElementById("seatGrid");
  grid.innerHTML="";
- const booked=bookedSeats();
 
- for(let i=1;i<=30;i++){
+ for(let i=1;i<=40;i++){
   const seat="S"+String(i).padStart(2,"0");
-  const btn=document.createElement("button");
-  btn.type="button";
-  btn.textContent=seat;
-  btn.className="seat";
+  const button=document.createElement("button");
+  button.textContent=seat;
+  button.className="seat";
 
   if(booked.includes(seat)){
-   btn.classList.add("booked");
-   btn.disabled=true;
-   btn.title="Already booked";
+   button.classList.add("booked");
+   button.disabled=true;
   }else{
-   btn.addEventListener("click",()=>toggleSeat(seat));
+   if(selectedSeats.includes(seat))button.classList.add("selected");
+   button.onclick=()=>toggleSeat(seat);
   }
-  grid.appendChild(btn);
+  grid.appendChild(button);
  }
- updateSeatDisplay();
 }
 
 function toggleSeat(seat){
@@ -194,208 +407,210 @@ function toggleSeat(seat){
  }else{
   selectedSeats.push(seat);
  }
- updateSeatDisplay();
- updateTotal();
-}
-
-function updateSeatDisplay(){
- document.querySelectorAll(".seat:not(.booked)").forEach(btn=>{
-  btn.classList.toggle("selected",selectedSeats.includes(btn.textContent));
- });
- $("selectedSeats").textContent=selectedSeats.join(", ")||"None";
-}
-
-function renderSnacks(){
- $("snackMenu").innerHTML="";
- snackData.forEach(s=>{
-  const item=document.createElement("div");
-  item.className="snack";
-
-  const info=document.createElement("span");
-  info.textContent=s.emoji+" "+s.name+" - ₹"+s.price;
-
-  const input=document.createElement("input");
-  input.type="number";
-  input.min="0";
-  input.max="20";
-  input.value="0";
-  input.id="snack-"+s.id;
-  input.setAttribute("aria-label",s.name+" quantity");
-  input.addEventListener("input",()=>{
-   const n=Number(input.value)||0;
-   input.value=Math.max(0,Math.min(20,Math.floor(n)));
-   updateTotal();
-  });
-
-  item.append(info,input);
-  $("snackMenu").appendChild(item);
- });
-}
-
-function selectedSnacks(){
- return snackData.map(s=>{
-  const quantity=Number($("snack-"+s.id).value)||0;
-  return {
-   name:s.name,
-   quantity,
-   price:s.price,
-   total:quantity*s.price
-  };
- }).filter(s=>s.quantity>0);
-}
-
-function updateTotal(){
- const seatAmount=selectedSeats.length*SEAT_PRICE;
- const snacks=selectedSnacks();
- const snackAmount=snacks.reduce((sum,s)=>sum+s.total,0);
-
- $("seatTotal").textContent=seatAmount;
- $("snackTotal").textContent=snackAmount;
- $("grandTotal").textContent=seatAmount+snackAmount;
-}
-
-function resetSeats(){
- selectedSeats=[];
+ document.getElementById("viewerSeat").textContent=
+ selectedSeats.length?"Viewing from "+selectedSeats[selectedSeats.length-1]:"Select a seat";
  renderSeats();
  updateTotal();
 }
 
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- }[c]));
+/* 360 VIEWER */
+const viewer=document.getElementById("viewer");
+const panorama=document.getElementById("panorama");
+
+function setRotation(){
+ panorama.style.transform="translateX("+rotation+"px)";
+}
+function rotateView(amount){
+ rotation+=amount;
+ if(rotation>0)rotation=0;
+ if(rotation< -viewer.clientWidth)rotation=-viewer.clientWidth;
+ setRotation();
+}
+function resetView(){
+ rotation=-viewer.clientWidth/2;
+ setRotation();
 }
 
-function confirmBooking(){
- const venue=$("venue").value;
- const date=$("date").value;
- const slot=$("slot").value;
- const name=$("name").value.trim();
- const email=$("email").value.trim();
- const phone=$("phone").value.trim();
+viewer.addEventListener("pointerdown",e=>{
+ dragging=true;
+ lastX=e.clientX;
+ viewer.setPointerCapture(e.pointerId);
+});
+viewer.addEventListener("pointermove",e=>{
+ if(!dragging)return;
+ const diff=e.clientX-lastX;
+ lastX=e.clientX;
+ rotateView(diff);
+});
+viewer.addEventListener("pointerup",()=>dragging=false);
+viewer.addEventListener("pointercancel",()=>dragging=false);
 
- if(!venue||!date||!slot){
-  alert("Please select stadium, date and time.");
-  return;
- }
- if(date < $("date").min){
-  alert("Please select today or a future date.");
-  return;
- }
- if(!name||!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^\d{10}$/.test(phone)){
-  alert("Enter a valid name, email and 10-digit mobile number.");
-  return;
- }
- if(selectedSeats.length===0){
+/* SNACK ORDERING */
+function renderSnacks(){
+ document.getElementById("snackList").innerHTML=snacks.map(s=>`
+ <div class="snack">
+  <div>
+   <div class="snack-name">${s.emoji} ${s.name}</div>
+   <div class="snack-price">₹${s.price}</div>
+  </div>
+  <div class="quantity">
+   <button class="secondary" onclick="changeSnack('${s.id}',-1)">−</button>
+   <b id="qty-${s.id}">0</b>
+   <button class="primary" onclick="changeSnack('${s.id}',1)">+</button>
+  </div>
+ </div>`).join("");
+}
+
+function changeSnack(id,change){
+ snackOrders[id]=Math.max(0,(snackOrders[id]||0)+change);
+ document.getElementById("qty-"+id).textContent=snackOrders[id];
+ updateTotal();
+}
+
+/* PRICE CALCULATION */
+function calculateTotal(){
+ const seatPrice=Number(document.getElementById("category").value);
+ const seatTotal=selectedSeats.length*seatPrice;
+
+ const snackTotal=snacks.reduce((sum,s)=>
+ sum+s.price*(snackOrders[s.id]||0),0);
+
+ return{
+  seatPrice,
+  seatTotal,
+  snackTotal,
+  total:seatTotal+snackTotal
+ };
+}
+
+function updateTotal(){
+ const amount=calculateTotal();
+
+ document.getElementById("total").textContent="Total: ₹"+amount.total;
+
+ const ordered=snacks.filter(s=>(snackOrders[s.id]||0)>0);
+
+ document.getElementById("orderSummary").innerHTML=`
+ <table>
+  <tr><td>Selected seats (${selectedSeats.length})</td><td>₹${amount.seatTotal}</td></tr>
+  <tr><td>Snack orders</td><td>₹${amount.snackTotal}</td></tr>
+  <tr><th>Total amount</th><th>₹${amount.total}</th></tr>
+ </table>
+ <p style="margin-top:10px">Seats: ${selectedSeats.length?selectedSeats.join(", "):"None selected"}</p>
+ <p>Snacks: ${ordered.length?ordered.map(s=>
+ s.name+" × "+snackOrders[s.id]).join(", "):"No snacks selected"}</p>
+ `;
+}
+
+/* CONFIRM BOOKING */
+function confirmBooking(){
+ if(!selectedSeats.length){
   alert("Please select at least one seat.");
   return;
  }
 
  const bookings=getBookings();
- const key=getKey();
+ const booked=bookedSeatIds();
 
- // Check seats again before saving.
- const nowBooked=bookings.filter(b=>b.key===key).flatMap(b=>b.seats);
- if(selectedSeats.some(s=>nowBooked.includes(s))){
-  alert("A selected seat has already been booked. Please select again.");
-  resetSeats();
+ if(selectedSeats.some(s=>booked.includes(s))){
+  alert("A selected seat has already been booked. Please choose another seat.");
+  renderSeats();
   return;
  }
 
- const snacks=selectedSnacks();
- const seatAmount=selectedSeats.length*SEAT_PRICE;
- const snackAmount=snacks.reduce((sum,s)=>sum+s.total,0);
+ const amount=calculateTotal();
+ const snackDetails=snacks.filter(s=>(snackOrders[s.id]||0)>0)
+ .map(s=>({
+  name:s.name,
+  quantity:snackOrders[s.id],
+  price:s.price
+ }));
 
  const booking={
   id:"SB"+Date.now(),
-  key,venue,date,slot,name,email,phone,
+  stadiumId:currentStadium.id,
+  stadium:currentStadium.name,
+  city:currentStadium.city,
   seats:[...selectedSeats],
-  snacks,
-  seatAmount,
-  snackAmount,
-  amount:seatAmount+snackAmount
+  category:document.getElementById("category").selectedOptions[0].text,
+  snacks:snackDetails,
+  total:amount.total,
+  date:new Date().toLocaleString()
  };
 
  bookings.push(booking);
  saveBookings(bookings);
 
- showTicket(booking);
- renderHistory();
-}
-
-function showTicket(b){
- $("ticket").style.display="block";
-
- const snackText=b.snacks.length
-  ?b.snacks.map(s=>`<p>${escapeHTML(s.name)} × ${s.quantity} = ₹${s.total}</p>`).join("")
-  :"<p>No snacks ordered</p>";
-
- $("ticketDetails").innerHTML=`
- <p><b>Booking ID:</b> ${escapeHTML(b.id)}</p>
- <p><b>Customer:</b> ${escapeHTML(b.name)}</p>
- <p><b>Mobile:</b> ${escapeHTML(b.phone)}</p>
- <p><b>Stadium:</b> ${escapeHTML(b.venue)}</p>
- <p><b>Date:</b> ${escapeHTML(b.date)}</p>
- <p><b>Time:</b> ${escapeHTML(b.slot)}</p>
- <hr>
- <h3>Selected Seats</h3>
- <p>${escapeHTML(b.seats.join(", "))}</p>
- <p>Seat amount: ₹${b.seatAmount}</p>
- <hr>
- <h3>Snack Order</h3>
- ${snackText}
- <p>Snack amount: ₹${b.snackAmount}</p>
- <hr>
- <h2>Total: ₹${b.amount}</h2>
+ document.getElementById("ticketInfo").innerHTML=`
+ <h2>${booking.stadium}</h2>
+ <p>Booking ID: ${booking.id}</p>
+ <p>Seats: ${booking.seats.join(", ")}</p>
+ <p>Category: ${booking.category}</p>
+ <p>Snacks: ${snackDetails.length?
+ snackDetails.map(s=>s.name+" × "+s.quantity).join(", "):"None"}</p>
+ <h2 style="color:#22833c">Total: ₹${booking.total}</h2>
+ <p>${booking.date}</p>
  `;
 
- $("qr").innerHTML="";
- if(window.QRCode){
-  new QRCode($("qr"),{
-   text:b.id,
-   width:120,
-   height:120
-  });
- }else{
-  $("qr").textContent=b.id;
+ const qrData=encodeURIComponent(
+ "SportsBook | "+booking.id+" | "+booking.stadium+
+ " | Seats: "+booking.seats.join(", ")+
+ " | Total: Rs "+booking.total
+ );
+
+ document.getElementById("qr").innerHTML=
+ `<img alt="Booking QR code" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrData}">`;
+
+ showPage("confirmation");
+}
+
+/* BOOKING HISTORY */
+function renderBookings(){
+ const bookings=getBookings();
+ const container=document.getElementById("bookingHistory");
+
+ if(!bookings.length){
+  container.innerHTML="<p>No bookings yet.</p>";
+  return;
  }
 
- $("ticket").scrollIntoView({behavior:"smooth"});
+ container.innerHTML=bookings.slice().reverse().map(b=>`
+ <div class="booking">
+  <h3>${b.stadium}</h3>
+  <p>Booking ID: ${b.id}</p>
+  <p>Seats: ${b.seats.join(", ")}</p>
+  <p>Category: ${b.category}</p>
+  <p>Snacks: ${b.snacks.length?
+  b.snacks.map(s=>s.name+" × "+s.quantity).join(", "):"None"}</p>
+  <h3 class="price">Total: ₹${b.total}</h3>
+  <p>${b.date}</p>
+ </div>`).join("");
 }
 
-function renderHistory(){
- const list=getBookings().slice().reverse();
- $("history").innerHTML=list.length?list.map(b=>`
- <div class="panel">
- <b>${escapeHTML(b.venue)}</b>
- <p>${escapeHTML(b.date)} · ${escapeHTML(b.slot)}</p>
- <p>Seats: ${escapeHTML(b.seats.join(", "))}</p>
- <p>Total: ₹${b.amount}</p>
- <button class="primary" onclick="viewBooking('${escapeHTML(b.id)}')">View Ticket</button>
- </div>
- `).join(""):"<p>No bookings yet.</p>";
+/* ADMIN */
+function renderAdmin(){
+ const bookings=getBookings();
+ const revenue=bookings.reduce((sum,b)=>sum+b.total,0);
+
+ document.getElementById("bookingCount").textContent=
+ "Total Bookings: "+bookings.length;
+ document.getElementById("revenue").textContent=
+ "Total Booking Value: ₹"+revenue;
+
+ document.getElementById("adminList").innerHTML=
+ bookings.length?bookings.map(b=>`
+ <div class="booking">
+  <b>${b.id}</b>
+  <p>${b.stadium}</p>
+  <p>Seats: ${b.seats.join(", ")}</p>
+  <p>Total: ₹${b.total}</p>
+ </div>`).join(""):"<p>No bookings available.</p>";
 }
 
-function viewBooking(id){
- const booking=getBookings().find(b=>b.id===id);
- if(booking)showTicket(booking);
-}
-
-$("confirm").addEventListener("click",confirmBooking);
-
-["venue","date","slot"].forEach(id=>{
- $(id).addEventListener("change",resetSeats);
-});
-
-const today=new Date();
-today.setMinutes(today.getMinutes()-today.getTimezoneOffset());
-$("date").min=today.toISOString().slice(0,10);
-
-renderSnacks();
-renderSeats();
-renderHistory();
-updateTotal();
+/* START */
+renderStadiums();
+updateCities();
 </script>
+
 </body>
 </html>
