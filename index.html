@@ -4,72 +4,162 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SportsBook Advanced Booking</title>
+<title>SportsBook | Premium Stadium Booking</title>
+
 <style>
+:root{
+ --bg:#0c1410;--panel:#19271f;--panel2:#24352a;
+ --green:#c8f169;--text:#fff;--muted:#a9b9ad;
+ --blue:#299bf0;--red:#dc5555;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#101713;color:white;font-family:Arial,sans-serif}
-header{background:#19271f;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
-.logo{font-size:25px;font-weight:bold;color:#c8f169}
-nav{display:flex;gap:7px;flex-wrap:wrap}
-button{border:0;padding:11px 14px;border-radius:8px;cursor:pointer;font-weight:bold}
-.primary{background:#c8f169;color:#142019}
+body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{
+ background:#17241c;padding:16px 5%;display:flex;
+ justify-content:space-between;align-items:center;
+ gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:10;
+ border-bottom:1px solid #344638
+}
+.logo{font-size:25px;font-weight:bold;color:var(--green)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{border:0;padding:11px 15px;border-radius:9px;cursor:pointer;font-weight:bold}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:var(--green);color:#152019}
 .secondary{background:#304438;color:white}
 .danger{background:#a43e3e;color:white}
 main{max-width:1150px;margin:auto;padding:22px 15px}
-h1{font-size:27px;margin-bottom:12px}
+h1{font-size:28px;margin-bottom:12px}
 h2{margin:22px 0 13px}
-p{color:#bdc9c0;line-height:1.5}
+h3{margin-bottom:8px}
+p{color:var(--muted);line-height:1.5}
+label{display:block;margin-top:8px}
 .hidden{display:none!important}
-.panel,.filters{background:#1b2921;padding:18px;border-radius:15px;margin-bottom:18px}
-input,select{width:100%;padding:12px;margin:7px 0;background:#26372e;color:white;border:1px solid #506052;border-radius:8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
-.stadium{background:#1c2b22;border-radius:13px;overflow:hidden}
-.stadium-image{height:140px;background:linear-gradient(135deg,#245b38,#101c15);display:flex;align-items:center;justify-content:center;font-size:65px}
+.panel,.filters{
+ background:var(--panel);padding:19px;border-radius:16px;
+ margin-bottom:18px;border:1px solid #2d4033
+}
+input,select{
+ width:100%;padding:12px;margin:7px 0;
+ background:#26372e;color:white;border:1px solid #506052;
+ border-radius:8px;font-size:14px
+}
+input[type=date],input[type=time]{color-scheme:dark}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+.stadium{background:var(--panel);border:1px solid #304638;border-radius:14px;overflow:hidden}
+.stadium-image{
+ height:145px;background:linear-gradient(135deg,#245b38,#101c15);
+ display:flex;align-items:center;justify-content:center;font-size:65px
+}
 .stadium-info{padding:15px}
-.price{color:#c8f169;font-weight:bold;margin:12px 0}
-.tag{display:inline-block;background:#304b38;padding:5px 9px;border-radius:15px;font-size:12px}
-.viewer{position:relative;height:290px;overflow:hidden;border-radius:15px;background:linear-gradient(#314e3b 0%,#536b53 45%,#174b2b 46%,#174b2b 100%);border:2px solid #526c57;cursor:grab;touch-action:pan-y}
-.panorama{position:absolute;inset:0;width:200%;background:repeating-linear-gradient(90deg,#334b3b 0 75px,#526b54 75px 150px);opacity:.8}
-.panorama:after{content:"";position:absolute;top:55%;width:100%;height:4px;background:white}
-.viewer-label,.viewer-help{position:absolute;top:12px;background:#000a;padding:9px;border-radius:8px;font-size:13px}
+.price{color:var(--green);font-weight:bold;margin:12px 0}
+.tag{display:inline-block;background:#304b38;padding:5px 9px;border-radius:15px;font-size:12px;margin:3px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1;min-width:130px}
+.section-card{background:#24352a;padding:15px;border-radius:12px;margin:12px 0}
+.section-card p{font-size:13px}
+.viewer{
+ position:relative;height:310px;overflow:hidden;border-radius:15px;
+ background:linear-gradient(#334b3c 0%,#536c56 43%,#1a6035 44%,#12502a 100%);
+ border:2px solid #526c57;cursor:grab;touch-action:pan-y
+}
+.viewer:active{cursor:grabbing}
+.panorama{
+ position:absolute;inset:0;width:200%;height:100%;
+ background:repeating-linear-gradient(90deg,#344b3a 0 70px,#526b54 70px 140px);
+ opacity:.85;transition:transform .05s linear
+}
+.panorama:before{
+ content:"";position:absolute;left:0;right:0;top:0;height:50%;
+ background:repeating-linear-gradient(90deg,#718575 0 5px,transparent 5px 115px);
+ border-bottom:5px solid #aebbad
+}
+.panorama:after{
+ content:"";position:absolute;top:56%;left:0;width:100%;height:4px;background:#fff
+}
+.viewer-label,.viewer-help{
+ position:absolute;top:12px;background:#000b;padding:9px;
+ border-radius:8px;font-size:13px
+}
 .viewer-label{left:12px}.viewer-help{right:12px}
-.viewer-overlay{position:absolute;bottom:15px;width:100%;text-align:center;text-shadow:0 2px 5px black;font-weight:bold;pointer-events:none}
+.viewer-overlay{
+ position:absolute;bottom:15px;left:0;right:0;
+ text-align:center;text-shadow:0 2px 5px black;font-weight:bold;
+ pointer-events:none
+}
 .view-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.seats{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;max-width:490px;margin:20px auto}
-.seat{background:#c8f169;color:#142019;padding:12px 2px;font-size:12px}
-.seat.selected{background:#299bf0;color:white}
-.seat.booked{background:#dc5555;color:white;cursor:not-allowed}
+.view-controls button{flex:1}
+.seat-map{
+ background:#22342a;padding:15px;border-radius:14px;
+ max-width:600px;margin:15px auto
+}
+.pitch{
+ background:linear-gradient(90deg,#258447,#176d37);
+ border:3px solid white;border-radius:8px;height:55px;
+ display:flex;align-items:center;justify-content:center;
+ font-weight:bold;margin-bottom:18px
+}
+.seats{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:12px auto}
+.seat{background:#c8f169;color:#152019;padding:12px 2px;border-radius:6px;font-size:12px}
+.seat.selected{background:var(--blue);color:white}
+.seat.booked{background:var(--red);color:white;cursor:not-allowed}
 .seat-legend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}
 .dot{width:12px;height:12px;display:inline-block;border-radius:3px;margin-right:5px}
 .snack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.snack{background:#293a30;padding:14px;border-radius:11px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.snack-price{font-size:13px;color:#c8f169;margin-top:5px}
+.snack{
+ background:#293a30;padding:14px;border-radius:11px;
+ display:flex;justify-content:space-between;align-items:center;gap:8px
+}
+.snack-price{font-size:13px;color:var(--green);margin-top:5px}
 .quantity{display:flex;align-items:center;gap:7px}
 .quantity button{padding:7px 10px}
 .summary{background:#26372e;padding:15px;border-radius:12px;margin:12px 0}
-.summary-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #46564a}
-.total{font-size:25px;color:#c8f169;font-weight:bold;margin:18px 0}
+.summary-row{
+ display:flex;justify-content:space-between;gap:10px;
+ padding:10px 0;border-bottom:1px solid #46564a
+}
+.total{font-size:25px;color:var(--green);font-weight:bold;margin:18px 0}
 .booking{background:#293a30;padding:15px;border-radius:10px;margin:10px 0}
-.ticket{background:#f8f9f6;color:#18231c;border-radius:14px;padding:22px;max-width:650px;margin:20px auto;text-align:left}
-.ticket h2,.ticket h3{color:#183b25}
-.ticket p{color:#344238;margin:5px 0}
-.ticket .summary{background:#eaf0e9;color:#142019}
-.ticket .summary p{color:#25382b}
+.ticket{
+ max-width:680px;margin:20px auto;background:#fff;color:#17251b;
+ border-radius:18px;overflow:hidden;box-shadow:0 12px 35px #0007;text-align:left
+}
+.ticket-top{background:linear-gradient(120deg,#173d28,#315d37);color:white;padding:24px}
+.ticket-top p{color:#d5e6d8}
+.ticket-body{padding:22px}
+.ticket-body h3{color:#21472e}
+.ticket-body p{color:#45544a;margin:5px 0}
+.ticket-divider{border-top:2px dashed #9cac9f;margin:18px 0}
+.ticket .summary{background:#edf3ed;color:#17251b}
+.ticket .summary p{color:#26382b}
 .ticket .summary-row{border-color:#cbd7cd}
-#qr img{width:190px;height:190px;display:block;margin:auto}
-#qr{background:white;width:max-content;padding:10px;margin:15px auto}
-#paymentQR img{width:200px;height:200px;display:block;margin:auto}
-#paymentQR{background:white;padding:10px;width:max-content;margin:15px auto}
-.success{text-align:center;padding:20px}
-.success .emoji{font-size:65px}
-.success h1{color:#c8f169}
+.ticket-total{
+ background:#e8f5df;padding:17px;border-radius:10px;
+ display:flex;justify-content:space-between;font-size:22px;
+ color:#21472e;font-weight:bold
+}
+.ticket-bottom{background:#edf2ed;padding:15px;text-align:center}
+.ticket-bottom p{color:#46554b;font-size:12px}
+#qr img,#paymentQR img{width:180px;height:180px;display:block;margin:auto}
+#qr,#paymentQR{background:white;padding:10px;width:max-content;margin:15px auto}
+.success{text-align:center;padding:25px}
+.success-emoji{font-size:70px;animation:bounce .8s infinite alternate}
+@keyframes bounce{to{transform:translateY(-12px)}}
 footer{text-align:center;padding:25px;color:#829087}
-@media(max-width:500px){.seats{gap:5px}.seat{padding:10px 1px;font-size:10px}.viewer{height:240px}}
-@media print{header,footer,.no-print{display:none!important}body{background:white;color:black}.ticket{box-shadow:none}}
+@media(max-width:500px){
+ .seats{gap:5px}.seat{padding:10px 1px;font-size:10px}
+ .viewer{height:240px}.ticket-body{padding:14px}
+}
+@media print{
+ header,footer,.no-print{display:none!important}
+ body{background:white;color:black}
+ main{padding:0}
+ #confirmation{display:block!important}
+ .ticket{box-shadow:none;margin:0 auto}
+}
 </style>
 </head>
-<body>
 
+<body>
 <header>
  <div class="logo">⚽ SportsBook</div>
  <nav>
@@ -83,8 +173,8 @@ footer{text-align:center;padding:25px;color:#829087}
 
 <section id="home">
  <div class="panel">
-  <h1>🏟️ SportsBook Stadium Booking</h1>
-  <p>Explore stadiums, choose your seats, order snacks and get your digital ticket.</p>
+  <h1>🏟️ Book Your Stadium Experience</h1>
+  <p>Choose your event date, select your seat, enjoy the stadium view and order snacks.</p>
  </div>
  <div class="filters">
   <h2>Find Stadium</h2>
@@ -95,7 +185,9 @@ footer{text-align:center;padding:25px;color:#829087}
    <option>Tamil Nadu</option><option>Telangana</option>
    <option>Delhi</option><option>Kerala</option>
   </select>
-  <select id="city" onchange="renderStadiums()"><option value="">All Cities</option></select>
+  <select id="city" onchange="renderStadiums()">
+   <option value="">All Cities</option>
+  </select>
  </div>
  <div id="stadiumList" class="grid"></div>
 </section>
@@ -106,79 +198,109 @@ footer{text-align:center;padding:25px;color:#829087}
   <h1 id="stadiumName"></h1>
   <p id="stadiumLocation"></p>
 
-  <h2>360° Stadium View</h2>
-  <p>Drag the view left or right to explore.</p>
+  <h2>📅 Select Event Date and Time</h2>
+  <div class="row">
+   <div>
+    <label>Booking date</label>
+    <input type="date" id="eventDate">
+   </div>
+   <div>
+    <label>Event time</label>
+    <select id="eventTime">
+     <option value="09:00">09:00 AM</option>
+     <option value="12:00">12:00 PM</option>
+     <option value="15:00">03:00 PM</option>
+     <option value="18:00">06:00 PM</option>
+     <option value="20:00">08:00 PM</option>
+    </select>
+   </div>
+  </div>
+
+  <h2>🌐 360° Stadium Seat View</h2>
+  <p>Select a seat below to change the viewing section. Drag the view to rotate.</p>
   <div class="viewer" id="viewer">
    <div class="panorama" id="panorama"></div>
-   <div class="viewer-label" id="viewerSeat">Choose your seat</div>
+   <div class="viewer-label" id="viewerSeat">Select your seat</div>
    <div class="viewer-help">↔ Drag to rotate</div>
-   <div class="viewer-overlay">🏟️ STADIUM VIEW</div>
+   <div class="viewer-overlay" id="viewerSection">🏟️ STADIUM VIEW</div>
   </div>
   <div class="view-controls no-print">
    <button class="secondary" onclick="rotateView(-100)">↶ Left</button>
    <button class="secondary" onclick="rotateView(100)">Right ↷</button>
-   <button class="secondary" onclick="resetView()">Reset</button>
+   <button class="secondary" onclick="resetView()">Reset View</button>
   </div>
-  <p style="font-size:12px;margin-top:8px">Demonstration panorama. A real photographic 360° seat view requires panoramic stadium images.</p>
+  <p style="font-size:12px;margin-top:8px">Demo panoramic view. Real 360° photographic views require actual panoramic images from the selected stadium sections.</p>
 
-  <h2>Choose Ticket Type</h2>
-  <select id="category" onchange="updateTotal()">
-   <option value="200">General - ₹200</option>
-   <option value="350">Premium - ₹350</option>
-   <option value="500">VIP - ₹500</option>
-  </select>
+  <h2>🎟️ Choose Ticket Category</h2>
+  <div class="section-card">
+   <p>General: ₹200 per seat</p>
+   <p>Premium: ₹350 per seat</p>
+   <p>VIP: ₹500 per seat</p>
+   <select id="category" onchange="changeCategory()">
+    <option value="General">General - ₹200</option>
+    <option value="Premium">Premium - ₹350</option>
+    <option value="VIP">VIP - ₹500</option>
+   </select>
+  </div>
 
-  <h2>Seat Selection</h2>
+  <h2>Select Your Seats</h2>
   <div class="seat-legend">
    <span><i class="dot" style="background:#c8f169"></i>Available</span>
    <span><i class="dot" style="background:#299bf0"></i>Selected</span>
    <span><i class="dot" style="background:#dc5555"></i>Booked</span>
   </div>
-  <div class="seats" id="seatGrid"></div>
+  <div class="seat-map">
+   <div class="pitch">🏟️ FIELD / PLAYING AREA</div>
+   <p style="text-align:center">SEATING SECTION</p>
+   <div class="seats" id="seatGrid"></div>
+  </div>
+  <p id="seatHint" style="text-align:center">Select a seat to view its section.</p>
 
-  <h2>🍿 Food & Snacks</h2>
+  <h2>🍿 Food & Snacks Ordering</h2>
+  <p>Select your food items and adjust the quantity.</p>
   <div id="snackList" class="snack-grid"></div>
 
-  <h2>Booking Summary</h2>
+  <h2>🧾 Separate Booking Lists</h2>
   <div class="summary" id="orderSummary"></div>
 
-  <h2>Customer Details</h2>
-  <input id="customerName" placeholder="Enter your full name">
-  <input id="customerPhone" placeholder="Enter mobile number" inputmode="numeric" maxlength="10">
+  <h2>👤 Customer Details</h2>
+  <input id="customerName" placeholder="Full name">
+  <input id="customerPhone" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10">
 
-  <h2>Payment Method</h2>
+  <h2>💳 Payment Method</h2>
   <select id="paymentMethod" onchange="paymentChanged()">
    <option value="UPI">UPI Payment</option>
-   <option value="Cash">Pay at Counter (Demo)</option>
+   <option value="Counter">Pay at Counter</option>
   </select>
   <div id="upiBox">
-   <label>Merchant UPI ID</label>
-   <input id="upiId" placeholder="Example: merchant@upi">
-   <p style="font-size:12px">Enter the actual merchant UPI ID supplied by the stadium operator.</p>
+   <input id="upiId" value="admin@hsuw133" readonly>
+   <p>Merchant UPI ID: admin@hsuw133</p>
    <button class="secondary" onclick="generatePaymentQR()">Generate UPI QR</button>
    <div id="paymentQR"></div>
    <p id="paymentMessage"></p>
   </div>
 
   <div class="total" id="total">Total: ₹0</div>
-  <button class="primary" onclick="confirmBooking()">Continue & Confirm Booking</button>
+  <button class="primary" onclick="confirmBooking()">Confirm Booking & Generate Ticket</button>
  </div>
 </section>
 
 <section id="confirmation" class="hidden">
  <div class="panel success">
-  <div class="emoji">🎉</div>
+  <div class="success-emoji">🎉</div>
   <h1>CONGRATULATIONS!</h1>
-  <h2>Your booking is confirmed!</h2>
-  <p>Your SportsBook ticket has been generated successfully.</p>
+  <h2>Your SportsBook ticket is generated!</h2>
+  <p>Thank you for choosing SportsBook.</p>
   <div id="ticketArea"></div>
-  <button class="primary no-print" onclick="window.print()">Print / Save Ticket</button>
+  <button class="primary no-print" onclick="downloadTicket()">📥 Download Ticket</button>
+  <button class="secondary no-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
   <button class="secondary no-print" onclick="showPage('bookings')">My Bookings</button>
+  <button class="secondary no-print" onclick="showPage('home')">Home</button>
  </div>
 </section>
 
 <section id="bookings" class="hidden">
- <h1>My Bookings 🎟️</h1>
+ <h1>🎟️ My Bookings</h1>
  <div id="bookingHistory"></div>
 </section>
 
@@ -193,7 +315,7 @@ footer{text-align:center;padding:25px;color:#829087}
 </section>
 
 </main>
-<footer>© 2026 SportsBook Stadium Booking</footer>
+<footer>© 2026 SportsBook Premium Stadium Booking</footer>
 
 <script>
 "use strict";
@@ -224,12 +346,17 @@ const snacks=[
 {id:"nachos",name:"Nachos",price:110,emoji:"🧀"}
 ];
 
+const categoryPrices={General:200,Premium:350,VIP:500};
+const MERCHANT_UPI="admin@hsuw133";
+
 let currentStadium=null;
 let selectedSeats=[];
 let snackOrders={};
 let rotation=0;
 let dragging=false;
 let lastX=0;
+
+const $=id=>document.getElementById(id);
 
 function getBookings(){
  try{return JSON.parse(localStorage.getItem("sportsBookings")||"[]")}
@@ -238,9 +365,14 @@ function getBookings(){
 function saveBookings(data){
  localStorage.setItem("sportsBookings",JSON.stringify(data));
 }
+function todayString(){
+ const d=new Date();
+ const offset=d.getTimezoneOffset()*60000;
+ return new Date(d-offset).toISOString().slice(0,10);
+}
 function showPage(page){
  ["home","details","confirmation","bookings","admin"].forEach(id=>{
-  document.getElementById(id).classList.toggle("hidden",id!==page);
+  $(id).classList.toggle("hidden",id!==page);
  });
  if(page==="bookings")renderBookings();
  if(page==="admin")renderAdmin();
@@ -248,15 +380,13 @@ function showPage(page){
 }
 
 function renderStadiums(){
- const search=document.getElementById("search").value.toLowerCase();
- const state=document.getElementById("state").value;
- const city=document.getElementById("city").value;
- const result=stadiums.filter(s=>
- s.name.toLowerCase().includes(search)&&
- (!state||s.state===state)&&(!city||s.city===city)
+ const q=$("search").value.toLowerCase();
+ const state=$("state").value;
+ const city=$("city").value;
+ const list=stadiums.filter(s=>
+ s.name.toLowerCase().includes(q)&&(!state||s.state===state)&&(!city||s.city===city)
  );
- document.getElementById("stadiumList").innerHTML=result.length?
- result.map(s=>`
+ $("stadiumList").innerHTML=list.length?list.map(s=>`
  <div class="stadium">
   <div class="stadium-image">🏟️</div>
   <div class="stadium-info">
@@ -265,28 +395,30 @@ function renderStadiums(){
    <div class="price">Tickets from ₹200</div>
    <button class="primary" onclick="openStadium(${s.id})">Book Now</button>
   </div>
- </div>`).join(""):"<p>No stadium found.</p>";
+ </div>`).join(""):"<p>No stadiums found.</p>";
 }
 function updateCities(){
- const state=document.getElementById("state").value;
+ const state=$("state").value;
  const cities=[...new Set(stadiums.filter(s=>!state||s.state===state).map(s=>s.city))];
- document.getElementById("city").innerHTML='<option value="">All Cities</option>'+
+ $("city").innerHTML='<option value="">All Cities</option>'+
  cities.map(c=>`<option>${c}</option>`).join("");
 }
-
 function openStadium(id){
  currentStadium=stadiums.find(s=>s.id===id);
  selectedSeats=[];
  snackOrders={};
- document.getElementById("stadiumName").textContent=currentStadium.name;
- document.getElementById("stadiumLocation").textContent="📍 "+currentStadium.city+", "+currentStadium.state;
- document.getElementById("category").value="200";
- document.getElementById("customerName").value="";
- document.getElementById("customerPhone").value="";
- document.getElementById("paymentMethod").value="UPI";
- document.getElementById("upiId").value="";
- document.getElementById("paymentQR").innerHTML="";
- document.getElementById("paymentMessage").textContent="";
+ $("stadiumName").textContent=currentStadium.name;
+ $("stadiumLocation").textContent="📍 "+currentStadium.city+", "+currentStadium.state;
+ $("eventDate").value=todayString();
+ $("eventDate").min=todayString();
+ $("eventTime").value="18:00";
+ $("category").value="General";
+ $("customerName").value="";
+ $("customerPhone").value="";
+ $("upiId").value=MERCHANT_UPI;
+ $("paymentMethod").value="UPI";
+ $("paymentQR").innerHTML="";
+ $("paymentMessage").textContent="";
  resetView();
  renderSeats();
  renderSnacks();
@@ -294,40 +426,61 @@ function openStadium(id){
  updateTotal();
  showPage("details");
 }
-
+function selectedCategory(){return $("category").value}
+function seatPrice(){return categoryPrices[selectedCategory()]}
 function bookedSeatIds(){
- return getBookings().filter(b=>b.stadiumId===currentStadium.id).flatMap(b=>b.seats);
+ const date=$("eventDate").value;
+ const time=$("eventTime").value;
+ return getBookings()
+ .filter(b=>b.stadiumId===currentStadium.id&&b.eventDate===date&&b.eventTime===time)
+ .flatMap(b=>b.seats);
 }
+function seatSection(){return selectedCategory()}
+
 function renderSeats(){
  const booked=bookedSeatIds();
- const grid=document.getElementById("seatGrid");
+ const grid=$("seatGrid");
  grid.innerHTML="";
  for(let i=1;i<=40;i++){
   const seat="S"+String(i).padStart(2,"0");
-  const button=document.createElement("button");
-  button.textContent=seat;
-  button.className="seat";
+  const btn=document.createElement("button");
+  btn.className="seat";
+  btn.textContent=seat;
   if(booked.includes(seat)){
-   button.classList.add("booked");
-   button.disabled=true;
+   btn.classList.add("booked");
+   btn.disabled=true;
   }else{
-   if(selectedSeats.includes(seat))button.classList.add("selected");
-   button.onclick=()=>toggleSeat(seat);
+   if(selectedSeats.includes(seat))btn.classList.add("selected");
+   btn.onclick=()=>toggleSeat(seat);
   }
-  grid.appendChild(button);
+  grid.appendChild(btn);
  }
 }
 function toggleSeat(seat){
- if(selectedSeats.includes(seat))selectedSeats=selectedSeats.filter(s=>s!==seat);
- else selectedSeats.push(seat);
- document.getElementById("viewerSeat").textContent=
- selectedSeats.length?"Seat view: "+selectedSeats[selectedSeats.length-1]:"Choose your seat";
+ if(selectedSeats.includes(seat)){
+  selectedSeats=selectedSeats.filter(s=>s!==seat);
+ }else{
+  selectedSeats.push(seat);
+ }
+ $("viewerSeat").textContent=selectedSeats.length?
+ "Viewing from "+selectedSeats[selectedSeats.length-1]:"Select your seat";
+ $("viewerSection").textContent="🏟️ "+seatSection()+" SECTION VIEW";
+ $("seatHint").textContent=selectedSeats.length?
+ "Selected "+selectedSeats.length+" seat(s) in "+seatSection()+" section.":
+ "Select a seat to view its section.";
+ renderSeats();
+ updateTotal();
+}
+function changeCategory(){
+ selectedSeats=[];
+ $("viewerSeat").textContent="Select your seat";
+ $("viewerSection").textContent="🏟️ "+seatSection()+" SECTION VIEW";
  renderSeats();
  updateTotal();
 }
 
-const viewer=document.getElementById("viewer");
-const panorama=document.getElementById("panorama");
+const viewer=$("viewer");
+const panorama=$("panorama");
 function setRotation(){panorama.style.transform=`translateX(${rotation}px)`}
 function rotateView(amount){
  rotation=Math.max(-viewer.clientWidth,Math.min(0,rotation+amount));
@@ -342,13 +495,15 @@ viewer.addEventListener("pointerdown",e=>{
 });
 viewer.addEventListener("pointermove",e=>{
  if(!dragging)return;
- const diff=e.clientX-lastX;lastX=e.clientX;rotateView(diff);
+ const diff=e.clientX-lastX;
+ lastX=e.clientX;
+ rotateView(diff);
 });
 viewer.addEventListener("pointerup",()=>dragging=false);
 viewer.addEventListener("pointercancel",()=>dragging=false);
 
 function renderSnacks(){
- document.getElementById("snackList").innerHTML=snacks.map(s=>`
+ $("snackList").innerHTML=snacks.map(s=>`
  <div class="snack">
   <div><b>${s.emoji} ${s.name}</b><div class="snack-price">₹${s.price}</div></div>
   <div class="quantity">
@@ -360,75 +515,71 @@ function renderSnacks(){
 }
 function changeSnack(id,change){
  snackOrders[id]=Math.max(0,(snackOrders[id]||0)+change);
- document.getElementById("qty-"+id).textContent=snackOrders[id];
+ $("qty-"+id).textContent=snackOrders[id];
  updateTotal();
 }
-
 function calculateTotal(){
- const seatPrice=Number(document.getElementById("category").value);
- const seatTotal=selectedSeats.length*seatPrice;
+ const price=seatPrice();
+ const seatTotal=selectedSeats.length*price;
  const snackTotal=snacks.reduce((sum,s)=>sum+s.price*(snackOrders[s.id]||0),0);
- return{seatPrice,seatTotal,snackTotal,total:seatTotal+snackTotal};
+ return{price,seatTotal,snackTotal,total:seatTotal+snackTotal};
 }
-
 function updateTotal(){
  const a=calculateTotal();
+ const seatRows=selectedSeats.length?selectedSeats.map(s=>
+ `<div class="summary-row"><span>Seat ${s} - ${selectedCategory()}</span><b>₹${a.price}</b></div>`
+ ).join(""):"<p>No seats selected.</p>";
  const ordered=snacks.filter(s=>(snackOrders[s.id]||0)>0);
- const seatRows=selectedSeats.length?
- selectedSeats.map(seat=>`<div class="summary-row"><span>Seat ${seat}</span><b>₹${a.seatPrice}</b></div>`).join("")
- :"<p>No seats selected.</p>";
- const snackRows=ordered.length?
- ordered.map(s=>`<div class="summary-row"><span>${s.emoji} ${s.name} × ${snackOrders[s.id]}</span><b>₹${s.price*snackOrders[s.id]}</b></div>`).join("")
- :"<p>No snacks selected.</p>";
- document.getElementById("orderSummary").innerHTML=`
- <h3>🎟️ Seat Booking List</h3>${seatRows}
+ const snackRows=ordered.length?ordered.map(s=>
+ `<div class="summary-row"><span>${s.emoji} ${s.name} × ${snackOrders[s.id]}</span><b>₹${s.price*snackOrders[s.id]}</b></div>`
+ ).join(""):"<p>No snacks selected.</p>";
+ $("orderSummary").innerHTML=`
+ <h3>🎟️ SEAT BOOKING LIST</h3>
+ ${seatRows}
  <div class="summary-row"><b>Seat subtotal</b><b>₹${a.seatTotal}</b></div>
- <h3 style="margin-top:18px">🍿 Snack Order List</h3>${snackRows}
+ <h3 style="margin-top:18px">🍿 SNACK ORDER LIST</h3>
+ ${snackRows}
  <div class="summary-row"><b>Snack subtotal</b><b>₹${a.snackTotal}</b></div>
- <div class="summary-row"><b>Grand total</b><b>₹${a.total}</b></div>`;
- document.getElementById("total").textContent="Total Amount: ₹"+a.total;
+ <div class="summary-row"><b>GRAND TOTAL</b><b>₹${a.total}</b></div>`;
+ $("total").textContent="Total Amount: ₹"+a.total;
 }
-
 function paymentChanged(){
- const upi=document.getElementById("paymentMethod").value==="UPI";
- document.getElementById("upiBox").classList.toggle("hidden",!upi);
+ $("upiBox").classList.toggle("hidden",$("paymentMethod").value!=="UPI");
 }
 function generatePaymentQR(){
- const a=calculateTotal();
- const upi=document.getElementById("upiId").value.trim();
- if(!upi||!upi.includes("@")){
-  alert("Enter a valid merchant UPI ID, for example merchant@upi.");
-  return;
- }
- if(a.total<=0){alert("Select seats or snacks first.");return;}
+ const upi=MERCHANT_UPI;
+ const amount=calculateTotal().total;
+ if(amount<=0){alert("Select seats or snacks first.");return}
  const payload="upi://pay?pa="+encodeURIComponent(upi)+
- "&pn=SportsBook&am="+a.total+"&cu=INR&tn=SportsBook%20Booking";
- document.getElementById("paymentQR").innerHTML=
+ "&pn=SportsBook&am="+amount+"&cu=INR&tn=SportsBook%20Booking";
+ $("paymentQR").innerHTML=
  `<img alt="UPI payment QR" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(payload)}">`;
- document.getElementById("paymentMessage").textContent=
- "Scan with your UPI app. Complete payment in your own UPI app before confirming.";
+ $("paymentMessage").textContent=
+ "Scan using your UPI app. Payment must be verified by the merchant.";
 }
-
+function escapeHTML(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
 function confirmBooking(){
- const name=document.getElementById("customerName").value.trim();
- const phone=document.getElementById("customerPhone").value.trim();
- const method=document.getElementById("paymentMethod").value;
- const upi=document.getElementById("upiId").value.trim();
+ const name=$("customerName").value.trim();
+ const phone=$("customerPhone").value.trim();
+ const date=$("eventDate").value;
+ const time=$("eventTime").value;
+ const method=$("paymentMethod").value;
 
- if(!selectedSeats.length){alert("Please select at least one seat.");return;}
- if(!name){alert("Please enter your name.");return;}
- if(!/^[6-9]\d{9}$/.test(phone)){alert("Enter a valid 10-digit Indian mobile number.");return;}
- if(method==="UPI"&&!upi.includes("@")){alert("Enter the merchant UPI ID.");return;}
+ if(!date||date<todayString()){alert("Select a valid event date.");return}
+ if(!selectedSeats.length){alert("Please select at least one seat.");return}
+ if(!name){alert("Enter your full name.");return}
+ if(!/^[6-9]\d{9}$/.test(phone)){alert("Enter a valid 10-digit mobile number.");return}
 
- const bookings=getBookings();
- const alreadyBooked=bookedSeatIds();
- if(selectedSeats.some(s=>alreadyBooked.includes(s))){
-  alert("A selected seat has already been booked. Please choose another.");
+ const booked=bookedSeatIds();
+ if(selectedSeats.some(s=>booked.includes(s))){
+  alert("Some seats have just been booked. Please select again.");
   renderSeats();return;
  }
 
  const a=calculateTotal();
- const snackDetails=snacks.filter(s=>(snackOrders[s.id]||0)>0).map(s=>({
+ const snacksOrdered=snacks.filter(s=>(snackOrders[s.id]||0)>0).map(s=>({
   name:s.name,emoji:s.emoji,quantity:snackOrders[s.id],price:s.price
  }));
  const booking={
@@ -436,84 +587,134 @@ function confirmBooking(){
   stadiumId:currentStadium.id,
   stadium:currentStadium.name,
   city:currentStadium.city,
-  customer:name,phone:phone,
+  customer:name,phone,
+  eventDate:date,eventTime:time,
+  category:selectedCategory(),
   seats:[...selectedSeats],
-  category:document.getElementById("category").selectedOptions[0].text,
-  seatPrice:a.seatPrice,
-  seatTotal:a.seatTotal,
-  snacks:snackDetails,
-  snackTotal:a.snackTotal,
-  total:a.total,
-  payment:method,
-  upiId:method==="UPI"?upi:"",
-  paymentStatus:method==="UPI"?"Demo - Not verified":"Pay at counter",
+  seatPrice:a.price,seatTotal:a.seatTotal,
+  snacks:snacksOrdered,snackTotal:a.snackTotal,
+  total:a.total,payment:method,
+  upiId:method==="UPI"?MERCHANT_UPI:"",
+  paymentStatus:method==="UPI"?"Pending verification":"Pay at counter",
   date:new Date().toLocaleString()
  };
- bookings.push(booking);
- saveBookings(bookings);
+ const existing=getBookings();
+ existing.push(booking);
+ saveBookings(existing);
  renderTicket(booking);
  showPage("confirmation");
 }
-
+function formatDate(d){
+ return new Date(d+"T00:00:00").toLocaleDateString("en-IN",{
+  day:"numeric",month:"long",year:"numeric"
+ });
+}
 function renderTicket(b){
- const seatList=b.seats.map(s=>`<div class="summary-row"><span>Seat ${s}</span><b>₹${b.seatPrice}</b></div>`).join("");
- const snackList=b.snacks.length?b.snacks.map(s=>
- `<div class="summary-row"><span>${s.emoji} ${s.name} × ${s.quantity}</span><b>₹${s.price*s.quantity}</b></div>`
+ const seatRows=b.seats.map(s=>
+ `<div class="summary-row"><span>Seat ${escapeHTML(s)} (${escapeHTML(b.category)})</span><b>₹${b.seatPrice}</b></div>`
+ ).join("");
+ const snackRows=b.snacks.length?b.snacks.map(s=>
+ `<div class="summary-row"><span>${escapeHTML(s.emoji)} ${escapeHTML(s.name)} × ${s.quantity}</span><b>₹${s.price*s.quantity}</b></div>`
  ).join(""):"<p>No snacks ordered.</p>";
 
- document.getElementById("ticketArea").innerHTML=`
+ $("ticketArea").innerHTML=`
  <div class="ticket">
-  <h2>⚽ SPORTSBOOK E-TICKET</h2>
-  <hr style="margin:12px 0">
-  <h3>Booking Details</h3>
-  <p><b>Booking ID:</b> ${b.id}</p>
-  <p><b>Customer:</b> ${escapeHTML(b.customer)}</p>
-  <p><b>Mobile:</b> ${escapeHTML(b.phone)}</p>
-  <p><b>Stadium:</b> ${b.stadium}</p>
-  <p><b>Location:</b> ${b.city}</p>
-  <p><b>Date:</b> ${b.date}</p>
-  <div class="summary">
-   <h3>🎟️ Seat Booking List</h3>
-   ${seatList}
-   <div class="summary-row"><b>Seat subtotal</b><b>₹${b.seatTotal}</b></div>
-   <p>Ticket type: ${b.category}</p>
+  <div class="ticket-top">
+   <h1>⚽ SPORTSBOOK</h1>
+   <p>PREMIUM DIGITAL STADIUM TICKET</p>
+   <div style="margin-top:20px">
+    <h2 style="color:white">${escapeHTML(b.stadium)}</h2>
+    <p>${escapeHTML(b.city)}</p>
+   </div>
   </div>
-  <div class="summary">
-   <h3>🍿 Snack Order List</h3>
-   ${snackList}
-   <div class="summary-row"><b>Snack subtotal</b><b>₹${b.snackTotal}</b></div>
+  <div class="ticket-body">
+   <h3>BOOKING INFORMATION</h3>
+   <p><b>Booking ID:</b> ${escapeHTML(b.id)}</p>
+   <p><b>Customer:</b> ${escapeHTML(b.customer)}</p>
+   <p><b>Mobile:</b> ${escapeHTML(b.phone)}</p>
+   <p><b>Event date:</b> ${formatDate(b.eventDate)}</p>
+   <p><b>Event time:</b> ${escapeHTML(b.eventTime)}</p>
+   <div class="ticket-divider"></div>
+   <div class="summary">
+    <h3>🎟️ SEAT BOOKING LIST</h3>
+    ${seatRows}
+    <div class="summary-row"><b>Seat subtotal</b><b>₹${b.seatTotal}</b></div>
+   </div>
+   <div class="summary">
+    <h3>🍿 SNACK ORDER LIST</h3>
+    ${snackRows}
+    <div class="summary-row"><b>Snack subtotal</b><b>₹${b.snackTotal}</b></div>
+   </div>
+   <div class="summary">
+    <h3>PAYMENT INFORMATION</h3>
+    <p>Payment method: ${escapeHTML(b.payment)}</p>
+    ${b.upiId?`<p>Merchant UPI ID: ${escapeHTML(b.upiId)}</p>`:""}
+    <p>Payment status: ${escapeHTML(b.paymentStatus)}</p>
+   </div>
+   <div class="ticket-total">
+    <span>GRAND TOTAL</span><span>₹${b.total}</span>
+   </div>
+   <div class="ticket-divider"></div>
+   <h3 style="text-align:center">YOUR BOOKING QR CODE</h3>
+   <div id="qr"></div>
+   <p style="text-align:center;font-size:12px">Booking reference QR. Present at the counter.</p>
   </div>
-  <div class="summary">
-   <h3>Payment Details</h3>
-   <p>Payment method: ${b.payment}</p>
-   <p>Payment status: ${b.paymentStatus}</p>
-   <div class="summary-row"><b>GRAND TOTAL</b><b>₹${b.total}</b></div>
+  <div class="ticket-bottom">
+   <b>THANK YOU FOR CHOOSING SPORTSBOOK!</b>
+   <p>This is a demonstration booking ticket. Payment must be independently verified.</p>
   </div>
-  <h3 style="text-align:center">Thank you for booking with SportsBook!</h3>
-  <div id="qr"></div>
-  <p style="text-align:center">Booking reference QR code</p>
  </div>`;
- const data=encodeURIComponent("SportsBook Ticket | "+b.id+" | "+b.customer+" | "+b.stadium+" | Seats "+b.seats.join(",")+" | Rs "+b.total);
- document.getElementById("qr").innerHTML=
- `<img alt="Booking QR code" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${data}">`;
-}
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
 
+ const data=encodeURIComponent("SportsBook|"+b.id+"|"+b.customer+"|"+b.stadium+"|"+b.eventDate+"|"+b.seats.join(",")+"|INR "+b.total);
+ $("qr").innerHTML=`<img alt="Booking QR code" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${data}">`;
+}
+function downloadTicket(){
+ const ticket=$("ticketArea").innerHTML;
+ if(!ticket.trim()){
+  alert("Please generate your ticket first.");
+  return;
+ }
+ const css=`
+ body{font-family:Arial,sans-serif;background:#f0f4f0;padding:20px;color:#17251b}
+ .ticket{max-width:680px;margin:20px auto;background:white;border-radius:18px;overflow:hidden;box-shadow:0 5px 20px #0002}
+ .ticket-top{background:linear-gradient(120deg,#173d28,#315d37);color:white;padding:24px}
+ .ticket-top p{color:#d5e6d8}
+ .ticket-body{padding:22px}
+ .ticket-body h3{color:#21472e}
+ .ticket-body p{color:#45544a;margin:5px 0}
+ .ticket-divider{border-top:2px dashed #9cac9f;margin:18px 0}
+ .summary{background:#edf3ed;color:#17251b;padding:15px;border-radius:10px;margin:12px 0}
+ .summary p{color:#26382b}
+ .summary-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #cbd7cd}
+ .ticket-total{background:#e8f5df;padding:17px;border-radius:10px;display:flex;justify-content:space-between;font-size:22px;color:#21472e;font-weight:bold}
+ .ticket-bottom{background:#edf2ed;padding:15px;text-align:center}
+ .ticket-bottom p{color:#46554b;font-size:12px}
+ #qr img{width:180px;height:180px;display:block;margin:auto}
+ #qr{background:white;padding:10px;width:max-content;margin:15px auto}
+ `;
+ const html=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SportsBook Ticket</title><style>${css}</style></head><body>${ticket}</body></html>`;
+ const blob=new Blob([html],{type:"text/html;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;
+ link.download="SportsBook_Ticket.html";
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 function renderBookings(){
  const data=getBookings();
- document.getElementById("bookingHistory").innerHTML=data.length?
- data.slice().reverse().map(b=>`
+ $("bookingHistory").innerHTML=data.length?data.slice().reverse().map(b=>`
  <div class="booking">
- <h3>${b.stadium}</h3>
- <p>Booking ID: ${b.id}</p>
- <p>Customer: ${escapeHTML(b.customer||"")}</p>
- <p>Seats: ${b.seats.join(", ")}</p>
- <p>Snacks: ${b.snacks.map(s=>s.name+" × "+s.quantity).join(", ")||"None"}</p>
- <h3 class="price">₹${b.total}</h3>
- <p>Payment: ${b.payment} (${b.paymentStatus})</p>
- <button class="primary" onclick="showSavedTicket('${b.id}')">View Ticket</button>
+  <h3>${escapeHTML(b.stadium)}</h3>
+  <p>Booking ID: ${escapeHTML(b.id)}</p>
+  <p>Event: ${formatDate(b.eventDate)} at ${escapeHTML(b.eventTime)}</p>
+  <p>Seats: ${b.seats.map(escapeHTML).join(", ")}</p>
+  <p>Snacks: ${b.snacks.map(s=>escapeHTML(s.name)+" × "+s.quantity).join(", ")||"None"}</p>
+  <h3 class="price">₹${b.total}</h3>
+  <p>Payment: ${escapeHTML(b.payment)} - ${escapeHTML(b.paymentStatus)}</p>
+  <button class="primary" onclick="showSavedTicket('${escapeHTML(b.id)}')">View Ticket</button>
  </div>`).join(""):"<p>No bookings yet.</p>";
 }
 function showSavedTicket(id){
@@ -522,19 +723,31 @@ function showSavedTicket(id){
  renderTicket(b);
  showPage("confirmation");
 }
-
 function renderAdmin(){
  const data=getBookings();
- document.getElementById("bookingCount").textContent="Total Bookings: "+data.length;
- document.getElementById("revenue").textContent="Total Booking Value: ₹"+data.reduce((n,b)=>n+b.total,0);
- document.getElementById("adminList").innerHTML=data.map(b=>`
- <div class="booking"><b>${b.id}</b><p>${b.stadium}</p>
- <p>${b.customer||""}</p><p>Seats: ${b.seats.join(", ")}</p>
- <p>₹${b.total}</p></div>`).join("")||"<p>No bookings.</p>";
+ $("bookingCount").textContent="Total Bookings: "+data.length;
+ $("revenue").textContent="Total Booking Value: ₹"+data.reduce((n,b)=>n+b.total,0);
+ $("adminList").innerHTML=data.map(b=>`
+ <div class="booking">
+  <b>${escapeHTML(b.id)}</b>
+  <p>${escapeHTML(b.stadium)}</p>
+  <p>${escapeHTML(b.customer)}</p>
+  <p>Date: ${escapeHTML(b.eventDate)}</p>
+  <p>Seats: ${b.seats.map(escapeHTML).join(", ")}</p>
+  <p>₹${b.total}</p>
+  <p>Payment: ${escapeHTML(b.paymentStatus)}</p>
+ </div>`).join("")||"<p>No bookings.</p>";
 }
 
-renderStadiums();
+$("eventDate").addEventListener("change",()=>{
+ if(currentStadium){renderSeats();updateTotal()}
+});
+$("eventTime").addEventListener("change",()=>{
+ if(currentStadium){renderSeats();updateTotal()}
+});
+
 updateCities();
+renderStadiums();
 </script>
 </body>
 </html>
