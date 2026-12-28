@@ -1,519 +1,381 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SportsBook | Stadium Booking India</title>
-
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
-<style>
-:root {
-  --bg:#0b1210;
-  --panel:#14201b;
-  --panel2:#1b2a23;
-  --green:#c8f169;
-  --text:#f4f7f2;
-  --muted:#a2afa6;
-  --border:#304139;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{
-  font-family:'DM Sans',sans-serif;
-  background:var(--bg);
-  color:var(--text);
-}
-header{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:18px 6%;border-bottom:1px solid var(--border);
-  background:#101a15;position:sticky;top:0;z-index:10;
-}
-.logo{font:700 25px 'Space Grotesk';color:var(--green)}
-nav{display:flex;gap:20px;align-items:center}
-nav a{color:var(--text);text-decoration:none;font-weight:600}
-button{
-  border:0;cursor:pointer;border-radius:10px;
-  padding:12px 17px;font-weight:700;font-family:inherit;
-}
-.primary{background:var(--green);color:#142015}
-.secondary{background:var(--panel2);color:white;border:1px solid var(--border)}
-.hero{
-  padding:75px 7%;min-height:340px;
-  background:linear-gradient(110deg,#14271e,#263e2b);
-}
-.hero h1{
-  font:700 clamp(35px,5vw,58px) 'Space Grotesk';
-  max-width:700px;margin-bottom:15px;
-}
-.hero h1 span{color:var(--green)}
-.hero p{color:#d1ded3;max-width:600px;line-height:1.7}
-.section{padding:40px 6%}
-.section h2{font:700 30px 'Space Grotesk';margin-bottom:10px}
-.muted{color:var(--muted);line-height:1.6}
-.filters{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:12px;margin:25px 0;
-}
-input,select{
-  width:100%;padding:14px;border-radius:10px;
-  border:1px solid var(--border);background:#17231d;
-  color:white;font:inherit;min-width:0;
-}
-select option{background:#17231d;color:white}
-.filters button{min-height:48px}
-.chips{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:22px}
-.chip{background:var(--panel2);color:white;border:1px solid var(--border)}
-.chip.active{background:var(--green);color:#142015}
-.grid{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;
-}
-.card{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:16px;overflow:hidden;
-}
-.venue-image{
-  height:150px;display:flex;align-items:center;justify-content:center;
-  font-size:54px;background:linear-gradient(135deg,#253c2d,#425b3d);
-}
-.card-body{padding:17px}
-.card h3{font:700 19px 'Space Grotesk';margin-bottom:8px}
-.card p{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:8px}
-.tag{
-  display:inline-block;background:#26382b;color:var(--green);
-  padding:5px 9px;border-radius:6px;font-size:12px;margin:3px 3px 10px 0;
-}
-.card button{width:100%;margin-top:8px}
-.empty{
-  padding:35px;text-align:center;background:var(--panel);
-  border:1px solid var(--border);border-radius:12px;color:var(--muted);
-}
-.page{display:none}
-.page.active{display:block}
-.booking-list{display:grid;gap:12px;margin-top:20px}
-.booking-item{
-  background:var(--panel);border:1px solid var(--border);
-  padding:17px;border-radius:12px;
-}
-.modal{
-  display:none;position:fixed;inset:0;background:#000b;
-  z-index:30;align-items:center;justify-content:center;padding:15px;
-}
-.modal.show{display:flex}
-.modal-content{
-  background:#14201b;border:1px solid var(--border);
-  padding:24px;border-radius:16px;width:min(480px,100%);
-  max-height:90vh;overflow:auto;
-}
-.modal-content h2{font-family:'Space Grotesk';margin-bottom:15px}
-.modal-content label{display:block;margin:12px 0 6px;color:var(--muted)}
-.modal-content button{margin-top:14px}
-.close{float:right;background:#29382f;color:white}
-footer{
-  padding:30px 6%;border-top:1px solid var(--border);
-  color:var(--muted);text-align:center;margin-top:45px;
-}
-@media(max-width:850px){
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:550px){
-  header{padding:15px 4%}
-  nav{gap:10px}
-  nav a{font-size:13px}
-  .hero{padding:55px 5%}
-  .section{padding:30px 4%}
-  .grid{grid-template-columns:1fr}
-  .filters{grid-template-columns:1fr}
-}
-</style>
-</head>
-
-<body>
-
-<header>
-  <div class="logo">SPORTSBOOK</div>
-  <nav>
-    <a href="#" onclick="showPage('home')">Home</a>
-    <a href="#" onclick="showPage('bookings')">My Bookings</a>
-    <a href="#" onclick="showPage('admin')">Admin</a>
-  </nav>
-</header>
-
-<main id="home" class="page active">
-  <section class="hero">
-    <h1>Find your game.<br><span>Book your stadium.</span></h1>
-    <p>Discover sports venues across India. Select your state, choose your city, explore venues and make a booking.</p>
-    <br>
-    <button class="primary" onclick="document.getElementById('venues').scrollIntoView({behavior:'smooth'})">Explore Stadiums</button>
-  </section>
-
-  <section class="section" id="venues">
-    <h2>Explore Stadiums Across India</h2>
-    <p class="muted">Choose a state or Union Territory to find available sample venues.</p>
-
-    <div class="filters">
-      <select id="stateFilter" onchange="updateCities()">
-        <option value="">All States & Union Territories</option>
-      </select>
-
-      <select id="cityFilter" onchange="renderVenues()">
-        <option value="">All Cities</option>
-      </select>
-
-      <input id="searchInput" type="search"
-        placeholder="Search stadium, city or sport..."
-        oninput="renderVenues()">
-
-      <button class="secondary" onclick="resetFilters()">Reset Filters</button>
-    </div>
-
-    <div class="chips" id="sportFilters">
-      <button class="chip active" onclick="setSport('All',this)">All Sports</button>
-      <button class="chip" onclick="setSport('Cricket',this)">Cricket</button>
-      <button class="chip" onclick="setSport('Football',this)">Football</button>
-      <button class="chip" onclick="setSport('Athletics',this)">Athletics</button>
-      <button class="chip" onclick="setSport('Badminton',this)">Badminton</button>
-      <button class="chip" onclick="setSport('Basketball',this)">Basketball</button>
-    </div>
-
-    <p class="muted" id="resultCount"></p>
-    <br>
-    <div class="grid" id="venueGrid"></div>
-  </section>
-</main>
-
-<section class="section page" id="bookings">
-  <h2>My Bookings</h2>
-  <p class="muted">Your bookings saved on this browser.</p>
-  <div id="bookingList" class="booking-list"></div>
-</section>
-
-<section class="section page" id="admin">
-  <h2>Admin Dashboard</h2>
-  <p class="muted">Demo dashboard showing bookings stored in this browser.</p>
-  <h3 style="margin-top:20px">Total Bookings: <span id="totalBookings">0</span></h3>
-  <div id="adminList" class="booking-list"></div>
-</section>
-
-<footer>
-  SPORTSBOOK INDIA · Sports venue discovery and booking demo
-</footer>
-
-<!-- BOOKING MODAL -->
-<div class="modal" id="bookingModal">
-  <div class="modal-content">
-    <button class="close" onclick="closeModal()">Close</button>
-    <h2>Book Your Venue</h2>
-    <p class="muted" id="selectedVenue"></p>
-
-    <form id="bookingForm">
-      <label>Your Name</label>
-      <input id="customerName" required placeholder="Enter your name">
-
-      <label>Email</label>
-      <input id="customerEmail" type="email" required placeholder="Enter email">
-
-      <label>Mobile Number</label>
-      <input id="customerPhone" type="tel" pattern="[0-9]{10}" required placeholder="10 digit mobile number">
-
-      <label>Booking Date</label>
-      <input id="bookingDate" type="date" required>
-
-      <label>Time Slot</label>
-      <select id="bookingSlot" required>
-        <option value="">Select time</option>
-        <option>06:00 AM - 08:00 AM</option>
-        <option>08:00 AM - 10:00 AM</option>
-        <option>10:00 AM - 12:00 PM</option>
-        <option>04:00 PM - 06:00 PM</option>
-        <option>06:00 PM - 08:00 PM</option>
-      </select>
-
-      <label>Number of Players</label>
-      <input id="players" type="number" min="1" max="100" value="10" required>
-
-      <label>Payment Preference</label>
-      <select id="payment" required>
-        <option value="Pay at venue">Pay at venue</option>
-        <option value="Online payment (demo)">Online payment (demo)</option>
-      </select>
-
-      <button class="primary" type="submit" style="width:100%">Confirm Booking</button>
-    </form>
-  </div>
-</div>
-
-<!-- CONFIRMATION MODAL -->
-<div class="modal" id="confirmationModal">
-  <div class="modal-content">
-    <h2>Booking Confirmed!</h2>
-    <div id="confirmationDetails"></div>
-    <button class="primary" onclick="window.print()">Print Booking</button>
-    <button class="secondary" onclick="closeConfirmation()">Close</button>
-  </div>
-</div>
-
-<script>
-const states = [
-"Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh",
-"Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand",
-"Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur",
-"Meghalaya","Mizoram","Nagaland","Odisha","Punjab",
-"Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura",
-"Uttar Pradesh","Uttarakhand","West Bengal",
-"Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu",
-"Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"
-];
-
-// Sample venue directory: add verified venues as your project grows.
-const venues = [
-{name:"M. Chinnaswamy Stadium",city:"Bengaluru",state:"Karnataka",sport:"Cricket"},
-{name:"Sree Kanteerava Stadium",city:"Bengaluru",state:"Karnataka",sport:"Athletics"},
-{name:"Mangala Stadium",city:"Mangaluru",state:"Karnataka",sport:"Athletics"},
-{name:"ACA-VDCA Stadium",city:"Visakhapatnam",state:"Andhra Pradesh",sport:"Cricket"},
-{name:"Indira Gandhi Municipal Stadium",city:"Vijayawada",state:"Andhra Pradesh",sport:"Football"},
-{name:"Jawaharlal Nehru Stadium",city:"Itanagar",state:"Arunachal Pradesh",sport:"Football"},
-{name:"Indira Gandhi Athletic Stadium",city:"Guwahati",state:"Assam",sport:"Athletics"},
-{name:"ACA Stadium",city:"Guwahati",state:"Assam",sport:"Cricket"},
-{name:"Moin-ul-Haq Stadium",city:"Patna",state:"Bihar",sport:"Cricket"},
-{name:"Birsa Munda Football Stadium",city:"Ranchi",state:"Jharkhand",sport:"Football"},
-{name:"Shaheed Veer Narayan Singh Stadium",city:"Raipur",state:"Chhattisgarh",sport:"Cricket"},
-{name:"Pandit Ravishankar Shukla Stadium",city:"Durg",state:"Chhattisgarh",sport:"Athletics"},
-{name:"Fatorda Stadium",city:"Margao",state:"Goa",sport:"Football"},
-{name:"Jawaharlal Nehru Stadium",city:"Shillong",state:"Meghalaya",sport:"Football"},
-{name:"Khuman Lampak Main Stadium",city:"Imphal",state:"Manipur",sport:"Football"},
-{name:"Rajiv Gandhi Stadium",city:"Aizawl",state:"Mizoram",sport:"Football"},
-{name:"Kohima Local Ground",city:"Kohima",state:"Nagaland",sport:"Football"},
-{name:"Paljor Stadium",city:"Gangtok",state:"Sikkim",sport:"Football"},
-{name:"Lal Bahadur Shastri Stadium",city:"Hyderabad",state:"Telangana",sport:"Football"},
-{name:"Rajiv Gandhi International Cricket Stadium",city:"Hyderabad",state:"Telangana",sport:"Cricket"},
-{name:"M. A. Chidambaram Stadium",city:"Chennai",state:"Tamil Nadu",sport:"Cricket"},
-{name:"Jawaharlal Nehru Stadium",city:"Chennai",state:"Tamil Nadu",sport:"Football"},
-{name:"Eden Gardens",city:"Kolkata",state:"West Bengal",sport:"Cricket"},
-{name:"Salt Lake Stadium",city:"Kolkata",state:"West Bengal",sport:"Football"},
-{name:"Narendra Modi Stadium",city:"Ahmedabad",state:"Gujarat",sport:"Cricket"},
-{name:"Sardar Patel Stadium",city:"Ahmedabad",state:"Gujarat",sport:"Cricket"},
-{name:"Wankhede Stadium",city:"Mumbai",state:"Maharashtra",sport:"Cricket"},
-{name:"DY Patil Stadium",city:"Navi Mumbai",state:"Maharashtra",sport:"Football"},
-{name:"Holkar Cricket Stadium",city:"Indore",state:"Madhya Pradesh",sport:"Cricket"},
-{name:"Sawai Mansingh Stadium",city:"Jaipur",state:"Rajasthan",sport:"Cricket"},
-{name:"HPCA Stadium",city:"Dharamshala",state:"Himachal Pradesh",sport:"Cricket"},
-{name:"Ekana Cricket Stadium",city:"Lucknow",state:"Uttar Pradesh",sport:"Cricket"},
-{name:"Green Park Stadium",city:"Kanpur",state:"Uttar Pradesh",sport:"Cricket"},
-{name:"Barabati Stadium",city:"Cuttack",state:"Odisha",sport:"Cricket"},
-{name:"Kalinga Stadium",city:"Bhubaneswar",state:"Odisha",sport:"Athletics"},
-{name:"PCA IS Bindra Stadium",city:"Mohali",state:"Punjab",sport:"Cricket"},
-{name:"Arun Jaitley Stadium",city:"New Delhi",state:"Delhi",sport:"Cricket"},
-{name:"Jawaharlal Nehru Stadium",city:"New Delhi",state:"Delhi",sport:"Athletics"},
-{name:"Rajiv Gandhi International Stadium",city:"Dehradun",state:"Uttarakhand",sport:"Cricket"},
-{name:"Greenfield International Stadium",city:"Thiruvananthapuram",state:"Kerala",sport:"Cricket"},
-{name:"Jawaharlal Nehru Stadium",city:"Kochi",state:"Kerala",sport:"Football"},
-{name:"Maharaja Bir Bikram Stadium",city:"Agartala",state:"Tripura",sport:"Cricket"},
-{name:"Sher-e-Kashmir Stadium",city:"Srinagar",state:"Jammu and Kashmir",sport:"Cricket"},
-{name:"Maulana Azad Stadium",city:"Jammu",state:"Jammu and Kashmir",sport:"Athletics"},
-{name:"Kargil Indoor Stadium",city:"Kargil",state:"Ladakh",sport:"Basketball"},
-{name:"Sports Complex",city:"Port Blair",state:"Andaman and Nicobar Islands",sport:"Athletics"},
-{name:"Sector 16 Stadium",city:"Chandigarh",state:"Chandigarh",sport:"Cricket"},
-{name:"Sports Complex",city:"Daman",state:"Dadra and Nagar Haveli and Daman and Diu",sport:"Football"},
-{name:"Sports Stadium",city:"Kavaratti",state:"Lakshadweep",sport:"Football"},
-{name:"Indira Gandhi Stadium",city:"Puducherry",state:"Puducherry",sport:"Cricket"},
-{name:"Jawaharlal Nehru Stadium",city:"Gurugram",state:"Haryana",sport:"Athletics"}
-];
-
 let selectedVenue = null;
-let activeSport = "All";
+let selectedSeats = [];
+let currentBooking = null;
 
-const stateFilter = document.getElementById("stateFilter");
-const cityFilter = document.getElementById("cityFilter");
-const searchInput = document.getElementById("searchInput");
+const SEAT_PRICE = 200;
 
-states.forEach(state => {
-  const option = document.createElement("option");
-  option.value = state;
-  option.textContent = state;
-  stateFilter.appendChild(option);
-});
+const snacks = [
+  {id:"popcorn",name:"Popcorn",price:80,emoji:"🍿"},
+  {id:"burger",name:"Burger",price:120,emoji:"🍔"},
+  {id:"sandwich",name:"Sandwich",price:100,emoji:"🥪"},
+  {id:"pizza",name:"Pizza",price:180,emoji:"🍕"},
+  {id:"chips",name:"Chips",price:40,emoji:"🍟"},
+  {id:"water",name:"Water Bottle",price:20,emoji:"💧"},
+  {id:"juice",name:"Fruit Juice",price:60,emoji:"🧃"},
+  {id:"coffee",name:"Coffee",price:50,emoji:"☕"}
+];
 
-function updateCities(){
-  const state = stateFilter.value;
-  cityFilter.innerHTML = '<option value="">All Cities</option>';
-
-  const cities = [...new Set(
-    venues.filter(v => !state || v.state === state).map(v => v.city)
-  )].sort();
-
-  cities.forEach(city => {
-    const option = document.createElement("option");
-    option.value = city;
-    option.textContent = city;
-    cityFilter.appendChild(option);
-  });
-
-  renderVenues();
-}
-
-function renderVenues(){
-  const state = stateFilter.value;
-  const city = cityFilter.value;
-  const search = searchInput.value.toLowerCase().trim();
-
-  const filtered = venues.filter(v => {
-    const matchesState = !state || v.state === state;
-    const matchesCity = !city || v.city === city;
-    const matchesSport = activeSport === "All" || v.sport === activeSport;
-    const matchesSearch =
-      !search ||
-      v.name.toLowerCase().includes(search) ||
-      v.city.toLowerCase().includes(search) ||
-      v.state.toLowerCase().includes(search) ||
-      v.sport.toLowerCase().includes(search);
-
-    return matchesState && matchesCity && matchesSport && matchesSearch;
-  });
-
-  document.getElementById("resultCount").textContent =
-    filtered.length + " sample venue(s) found";
-
-  const grid = document.getElementById("venueGrid");
-  grid.innerHTML = "";
-
-  if(!filtered.length){
-    grid.innerHTML = `
-      <div class="empty" style="grid-column:1/-1">
-        <h3>No sample venues found</h3>
-        <p>Try another city or state. More verified venues can be added to the directory.</p>
-      </div>`;
-    return;
-  }
-
-  filtered.forEach(v => {
-    const index = venues.indexOf(v);
-    const card = document.createElement("article");
-    card.className = "card";
-    card.innerHTML = `
-      <div class="venue-image">🏟️</div>
-      <div class="card-body">
-        <h3>${escapeHTML(v.name)}</h3>
-        <p>📍 ${escapeHTML(v.city)}, ${escapeHTML(v.state)}</p>
-        <span class="tag">${escapeHTML(v.sport)}</span>
-        <span class="tag">India</span>
-        <button class="primary" onclick="openBooking(${index})">Book Venue</button>
-      </div>`;
-    grid.appendChild(card);
-  });
-}
-
-function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[c]);
-}
-
-function setSport(sport, button){
-  activeSport = sport;
-  document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
-  button.classList.add("active");
-  renderVenues();
-}
-
-function resetFilters(){
-  stateFilter.value = "";
-  cityFilter.innerHTML = '<option value="">All Cities</option>';
-  searchInput.value = "";
-  activeSport = "All";
-  document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
-  document.querySelector(".chip").classList.add("active");
-  updateCities();
-}
-
-function openBooking(index){
-  selectedVenue = venues[index];
-  document.getElementById("selectedVenue").textContent =
-    selectedVenue.name + " · " + selectedVenue.city + ", " + selectedVenue.state;
-
-  document.getElementById("bookingDate").min =
-    new Date().toISOString().split("T")[0];
-
-  document.getElementById("bookingModal").classList.add("show");
-}
-
-function closeModal(){
-  document.getElementById("bookingModal").classList.remove("show");
-}
-
-function closeConfirmation(){
-  document.getElementById("confirmationModal").classList.remove("show");
-}
-
-function getBookings(){
-  try{
-    return JSON.parse(localStorage.getItem("sportsbookBookings") || "[]");
-  }catch(e){
+function getBookings() {
+  try {
+    return JSON.parse(
+      localStorage.getItem("sportsbookBookings") || "[]"
+    );
+  } catch {
     return [];
   }
 }
 
-document.getElementById("bookingForm").addEventListener("submit",function(e){
-  e.preventDefault();
+function saveBookings(bookings) {
+  localStorage.setItem(
+    "sportsbookBookings",
+    JSON.stringify(bookings)
+  );
+}
 
-  const booking = {
-    id:"SB"+Date.now(),
-    venue:selectedVenue.name,
-    city:selectedVenue.city,
-    state:selectedVenue.state,
-    sport:selectedVenue.sport,
-    name:document.getElementById("customerName").value.trim(),
-    email:document.getElementById("customerEmail").value.trim(),
-    phone:document.getElementById("customerPhone").value.trim(),
-    date:document.getElementById("bookingDate").value,
-    slot:document.getElementById("bookingSlot").value,
-    players:document.getElementById("players").value,
-    payment:document.getElementById("payment").value
-  };
+function openBooking(index) {
+  selectedVenue = venues[index];
+  selectedSeats = [];
+
+  document.getElementById("selectedVenue").textContent =
+    selectedVenue.name + " · " +
+    selectedVenue.city + ", " + selectedVenue.state;
+
+  document.getElementById("bookingForm").reset();
+
+  const dateInput = document.getElementById("bookingDate");
+  dateInput.min = new Date().toISOString().split("T")[0];
+
+  renderSeats();
+  renderSnackMenu();
+  updateSummary();
+
+  document.getElementById("bookingModal").classList.add("show");
+}
+
+function closeModal() {
+  document.getElementById("bookingModal").classList.remove("show");
+}
+
+function closeConfirmation() {
+  document.getElementById("confirmationModal").classList.remove("show");
+}
+
+function renderSeats() {
+  const grid = document.getElementById("seatGrid");
+  grid.innerHTML = "";
+
+  const date = document.getElementById("bookingDate").value;
+  const slot = document.getElementById("bookingSlot").value;
 
   const bookings = getBookings();
 
-  const duplicate = bookings.some(b =>
-    b.venue === booking.venue &&
-    b.date === booking.date &&
-    b.slot === booking.slot
-  );
+  const bookedSeats = bookings
+    .filter(b =>
+      b.venue === selectedVenue.name &&
+      b.date === date &&
+      b.slot === slot
+    )
+    .flatMap(b => b.seats || []);
 
-  if(duplicate){
-    alert("This venue and time slot already have a booking in this browser. Please choose another slot.");
+  for (let i = 1; i <= 30; i++) {
+    const seatName = "S" + String(i).padStart(2, "0");
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "seat";
+    button.textContent = seatName;
+
+    if (bookedSeats.includes(seatName)) {
+      button.classList.add("booked");
+      button.disabled = true;
+      button.title = "Already booked";
+    } else {
+      button.addEventListener("click", () => toggleSeat(seatName));
+    }
+
+    grid.appendChild(button);
+  }
+
+  updateSeatDisplay();
+}
+
+function toggleSeat(seatName) {
+  if (selectedSeats.includes(seatName)) {
+    selectedSeats = selectedSeats.filter(s => s !== seatName);
+  } else {
+    selectedSeats.push(seatName);
+  }
+
+  updateSeatDisplay();
+  updateSummary();
+}
+
+function updateSeatDisplay() {
+  document.querySelectorAll(".seat").forEach(button => {
+    button.classList.toggle(
+      "selected",
+      selectedSeats.includes(button.textContent)
+    );
+  });
+
+  document.getElementById("selectedSeats").textContent =
+    selectedSeats.length
+      ? selectedSeats.join(", ")
+      : "None";
+}
+
+function renderSnackMenu() {
+  const menu = document.getElementById("snackMenu");
+
+  menu.innerHTML = snacks.map(snack => `
+    <div class="snack-item">
+      <label>
+        ${snack.emoji} ${snack.name}
+        <br>
+        <b>₹${snack.price}</b>
+      </label>
+      <input
+        type="number"
+        min="0"
+        max="20"
+        value="0"
+        id="snack-${snack.id}"
+        onchange="updateSummary()"
+        oninput="updateSummary()"
+      >
+    </div>
+  `).join("");
+}
+
+function getSelectedSnacks() {
+  return snacks.map(snack => {
+    const quantity = Number(
+      document.getElementById("snack-" + snack.id).value
+    ) || 0;
+
+    return {
+      name: snack.name,
+      price: snack.price,
+      quantity: quantity,
+      total: quantity * snack.price
+    };
+  }).filter(snack => snack.quantity > 0);
+}
+
+function updateSummary() {
+  const seatAmount = selectedSeats.length * SEAT_PRICE;
+
+  const snackAmount = snacks.reduce((total, snack) => {
+    const input = document.getElementById("snack-" + snack.id);
+    const quantity = input ? Math.max(0, Number(input.value) || 0) : 0;
+    return total + quantity * snack.price;
+  }, 0);
+
+  document.getElementById("seatTotal").textContent = seatAmount;
+  document.getElementById("snackTotal").textContent = snackAmount;
+  document.getElementById("grandTotal").textContent =
+    seatAmount + snackAmount;
+}
+
+document.getElementById("bookingDate")
+  .addEventListener("change", () => {
+    selectedSeats = [];
+    renderSeats();
+    updateSummary();
+  });
+
+document.getElementById("bookingSlot")
+  .addEventListener("change", () => {
+    selectedSeats = [];
+    renderSeats();
+    updateSummary();
+  });
+
+document.getElementById("bookingForm")
+  .addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    if (!selectedVenue) {
+      alert("Please select a stadium.");
+      return;
+    }
+
+    const date = document.getElementById("bookingDate").value;
+    const slot = document.getElementById("bookingSlot").value;
+
+    if (!date || !slot) {
+      alert("Select booking date and time.");
+      return;
+    }
+
+    if (!selectedSeats.length) {
+      alert("Please select at least one seat.");
+      return;
+    }
+
+    const bookings = getBookings();
+
+    // Check if selected seats have already been booked.
+    const unavailable = bookings.some(b =>
+      b.venue === selectedVenue.name &&
+      b.date === date &&
+      b.slot === slot &&
+      (b.seats || []).some(seat => selectedSeats.includes(seat))
+    );
+
+    if (unavailable) {
+      alert("Some selected seats have already been booked. Please select again.");
+      selectedSeats = [];
+      renderSeats();
+      updateSummary();
+      return;
+    }
+
+    const selectedSnacks = getSelectedSnacks();
+    const seatAmount = selectedSeats.length * SEAT_PRICE;
+    const snackAmount = selectedSnacks.reduce(
+      (sum, snack) => sum + snack.total, 0
+    );
+
+    const booking = {
+      id: "SB" + Date.now(),
+      venue: selectedVenue.name,
+      city: selectedVenue.city,
+      state: selectedVenue.state,
+      sport: selectedVenue.sport,
+      name: document.getElementById("customerName").value.trim(),
+      email: document.getElementById("customerEmail").value.trim(),
+      phone: document.getElementById("customerPhone").value.trim(),
+      date: date,
+      slot: slot,
+      seats: [...selectedSeats],
+      snacks: selectedSnacks,
+      seatAmount: seatAmount,
+      snackAmount: snackAmount,
+      amount: seatAmount + snackAmount,
+      payment: document.getElementById("payment").value,
+      status: "Confirmed"
+    };
+
+    bookings.push(booking);
+    saveBookings(bookings);
+
+    currentBooking = booking;
+
+    closeModal();
+    generateTicket(booking);
+    renderBookings();
+  });
+
+function generateTicket(b) {
+  const ticket = document.getElementById("ticketArea");
+
+  const snackDetails = b.snacks.length
+    ? b.snacks.map(s =>
+        `<p>${escapeHTML(s.name)} × ${s.quantity} = ₹${s.total}</p>`
+      ).join("")
+    : "<p>No snacks ordered</p>";
+
+  ticket.innerHTML = `
+    <div style="text-align:center">
+      <h2>SPORTSBOOK</h2>
+      <h3 style="color:green">BOOKING CONFIRMED</h3>
+      <p>STADIUM ENTRY & SNACK ORDER TICKET</p>
+    </div>
+
+    <hr>
+
+    <p><b>Booking ID:</b> ${escapeHTML(b.id)}</p>
+    <p><b>Customer:</b> ${escapeHTML(b.name)}</p>
+    <p><b>Mobile:</b> ${escapeHTML(b.phone)}</p>
+    <p><b>Stadium:</b> ${escapeHTML(b.venue)}</p>
+    <p><b>Location:</b> ${escapeHTML(b.city)}, ${escapeHTML(b.state)}</p>
+    <p><b>Sport:</b> ${escapeHTML(b.sport)}</p>
+    <p><b>Date:</b> ${escapeHTML(b.date)}</p>
+    <p><b>Time:</b> ${escapeHTML(b.slot)}</p>
+
+    <hr>
+
+    <h3>Seat Details</h3>
+    <p>${escapeHTML(b.seats.join(", "))}</p>
+    <p>Seat total: ₹${b.seatAmount}</p>
+
+    <hr>
+
+    <h3>Snack Order</h3>
+    ${snackDetails}
+    <p>Snack total: ₹${b.snackAmount}</p>
+
+    <hr>
+
+    <h2>Total Amount: ₹${b.amount}</h2>
+    <p><b>Payment:</b> ${escapeHTML(b.payment)}</p>
+
+    <div style="text-align:center;margin-top:20px">
+      <div id="ticketQR" style="display:inline-block"></div>
+      <p>Scan QR to identify booking</p>
+      <small>Show this ticket at the venue.</small>
+    </div>
+
+    <p style="text-align:center;font-size:11px;margin-top:20px">
+      Demo booking ticket. Not an official stadium admission pass.
+    </p>
+  `;
+
+  if (window.QRCode) {
+    new QRCode(document.getElementById("ticketQR"), {
+      text: b.id,
+      width: 130,
+      height: 130
+    });
+  } else {
+    document.getElementById("ticketQR").textContent = b.id;
+  }
+
+  document.getElementById("confirmationModal").classList.add("show");
+}
+
+function printTicket() {
+  const ticket = document.getElementById("ticketArea");
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    alert("Please allow pop-ups to print your ticket.");
     return;
   }
 
-  bookings.push(booking);
-  localStorage.setItem("sportsbookBookings",JSON.stringify(bookings));
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>SportsBook Ticket</title>
+      <style>
+        body{font-family:Arial;padding:25px;color:#142015}
+        #ticketArea{max-width:500px;margin:auto;padding:25px;
+          border:2px solid #ccc;border-radius:12px}
+        p{margin:9px 0}
+        h2,h3{text-align:center}
+      </style>
+    </head>
+    <body>
+      <div id="ticketArea">${ticket.innerHTML}</div>
+      <script>
+        window.onload = function(){window.print()};
+      <\/script>
+    </body>
+    </html>
+  `);
 
-  closeModal();
+  printWindow.document.close();
+}
 
-  document.getElementById("confirmationDetails").innerHTML = `
-    <p><b>Booking ID:</b> ${escapeHTML(booking.id)}</p>
-    <p><b>Name:</b> ${escapeHTML(booking.name)}</p>
-    <p><b>Venue:</b> ${escapeHTML(booking.venue)}</p>
-    <p><b>Location:</b> ${escapeHTML(booking.city)}, ${escapeHTML(booking.state)}</p>
-    <p><b>Date:</b> ${escapeHTML(booking.date)}</p>
-    <p><b>Time:</b> ${escapeHTML(booking.slot)}</p>
-    <p><b>Players:</b> ${escapeHTML(booking.players)}</p>
-    <p><b>Payment:</b> ${escapeHTML(booking.payment)}</p>
-    <p class="muted">Demo confirmation only. This is not a venue-issued ticket.</p>
-  `;
-
-  document.getElementById("bookingForm").reset();
-  document.getElementById("confirmationModal").classList.add("show");
-  renderBookings();
-});
-
-function renderBookings(){
+function renderBookings() {
   const bookings = getBookings();
-  const list = document.getElementById("bookingList");
-  const admin = document.getElementById("adminList");
 
-  document.getElementById("totalBookings").textContent = bookings.length;
+  document.getElementById("totalBookings").textContent =
+    bookings.length;
 
   const makeItem = b => `
     <div class="booking-item">
@@ -522,28 +384,47 @@ function renderBookings(){
       <p>Booking ID: ${escapeHTML(b.id)}</p>
       <p>Customer: ${escapeHTML(b.name)}</p>
       <p>Date: ${escapeHTML(b.date)} · ${escapeHTML(b.slot)}</p>
-      <p>Sport: ${escapeHTML(b.sport)} · Players: ${escapeHTML(b.players)}</p>
-    </div>`;
+      <p>Seats: ${escapeHTML((b.seats || []).join(", "))}</p>
+      <p>Snacks: ${escapeHTML((b.snacks || [])
+        .map(s => s.name + " × " + s.quantity).join(", ") || "None")}</p>
+      <p>Total: ₹${b.amount}</p>
+      <button class="primary" onclick="reprintTicket('${escapeHTML(b.id)}')">
+        View / Print Ticket
+      </button>
+    </div>
+  `;
 
-  list.innerHTML = bookings.length
-    ? bookings.slice().reverse().map(makeItem).join("")
-    : '<div class="empty">You have not made any bookings yet.</div>';
+  document.getElementById("bookingList").innerHTML =
+    bookings.length
+      ? bookings.slice().reverse().map(makeItem).join("")
+      : '<div class="empty">No bookings yet.</div>';
 
-  admin.innerHTML = bookings.length
-    ? bookings.slice().reverse().map(makeItem).join("")
-    : '<div class="empty">No demo bookings available.</div>';
+  document.getElementById("adminList").innerHTML =
+    bookings.length
+      ? bookings.slice().reverse().map(makeItem).join("")
+      : '<div class="empty">No bookings yet.</div>';
 }
 
-function showPage(page){
-  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+function reprintTicket(id) {
+  const booking = getBookings().find(b => b.id === id);
+  if (!booking) return;
+
+  generateTicket(booking);
+}
+
+function showPage(page) {
+  document.querySelectorAll(".page").forEach(p =>
+    p.classList.remove("active")
+  );
+
   document.getElementById(page).classList.add("active");
-  if(page === "bookings" || page === "admin") renderBookings();
+
+  if (page === "bookings" || page === "admin") {
+    renderBookings();
+  }
+
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
 renderVenues();
 renderBookings();
-</script>
-
-</body>
-</html>
