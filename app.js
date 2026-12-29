@@ -50,6 +50,8 @@ let selectedSeats = [];
 let selectedSection = "GENERAL";
 let snackQuantities = {};
 let currentBooking = null;
+const ADMIN_PASSWORD = "loki1030";
+let adminUnlocked = false;
 
 let scene, camera, renderer, controls, stadiumAnimation;
 let stadiumInitialized = false;
