@@ -1,962 +1,457 @@
 
-/* ==========================================
-   SLN SPORTSBOOK - COMPLETE APP.JS
-========================================== */
+const API = "";
 
-const ADMIN_PASSWORD = "loki1030";
-
-const STORAGE_KEY = "slnSportsBookings";
-
-let selectedVenue = null;
-let selectedSeats = [];
-let selectedSnacks = [];
-let currentBooking = null;
-
-// ==========================================
-// STADIUM DATA
-// ==========================================
-
-const venues = [
-  {
-    id: 1,
-    name: "M. Chinnaswamy Stadium",
-    state: "Karnataka",
-    city: "Bengaluru",
-    sport: "Cricket",
-    price: 200,
-    image: "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=900"
-  },
-  {
-    id: 2,
-    name: "Sree Kanteerava Stadium",
-    state: "Karnataka",
-    city: "Bengaluru",
-    sport: "Football",
-    price: 150,
-    image: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=900"
-  },
-  {
-    id: 3,
-    name: "Jawaharlal Nehru Stadium",
-    state: "Kerala",
-    city: "Kochi",
-    sport: "Football",
-    price: 180,
-    image: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=900"
-  },
-  {
-    id: 4,
-    name: "Eden Gardens",
-    state: "West Bengal",
-    city: "Kolkata",
-    sport: "Cricket",
-    price: 250,
-    image: "https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=900"
-  },
-  {
-    id: 5,
-    name: "Indira Gandhi Arena",
-    state: "Delhi",
-    city: "New Delhi",
-    sport: "Badminton",
-    price: 120,
-    image: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=900"
-  },
-  {
-    id: 6,
-    name: "Jawaharlal Nehru Stadium",
-    state: "Tamil Nadu",
-    city: "Chennai",
-    sport: "Multi-Sport",
-    price: 220,
-    image: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=900"
-  }
-];
-
-// ==========================================
-// SEAT AND SNACK DATA
-// ==========================================
-
-const seatCategories = [
-  { name: "GENERAL", price: 100 },
-  { name: "PREMIUM", price: 200 },
-  { name: "VIP", price: 350 }
-];
-
-const snacks = [
-  { id: "popcorn", name: "Popcorn", price: 80, emoji: "🍿" },
-  { id: "burger", name: "Burger", price: 120, emoji: "🍔" },
-  { id: "pizza", name: "Pizza", price: 180, emoji: "🍕" },
-  { id: "drink", name: "Cold Drink", price: 50, emoji: "🥤" },
-  { id: "fries", name: "French Fries", price: 90, emoji: "🍟" },
-  { id: "sandwich", name: "Sandwich", price: 100, emoji: "🥪" }
-];
-
-// ==========================================
-// STORAGE
-// ==========================================
-
-function getBookings() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-  } catch {
-    return [];
-  }
-}
-
-function saveBookings(bookings) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
-}
-
-// ==========================================
-// PAGE NAVIGATION
-// ==========================================
-
-function showPage(pageId) {
-  document.querySelectorAll(".page").forEach(page => {
-    page.classList.remove("active");
-  });
-
-  const page = document.getElementById(pageId);
-
-  if (page) {
-    page.classList.add("active");
-  }
-
-  if (pageId === "bookings") {
-    renderBookings();
-  }
-
-  if (pageId === "admin") {
-    openAdmin();
-  }
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-// ==========================================
-// STADIUM FILTERS
-// ==========================================
-
-function loadStates() {
-  const stateFilter = document.getElementById("stateFilter");
-
-  if (!stateFilter) return;
-
-  [...new Set(venues.map(v => v.state))].sort().forEach(state => {
-    const option = document.createElement("option");
-    option.value = state;
-    option.textContent = state;
-    stateFilter.appendChild(option);
-  });
-}
-
-function updateCities() {
-  const state = document.getElementById("stateFilter").value;
-  const cityFilter = document.getElementById("cityFilter");
-
-  cityFilter.innerHTML = '<option value="">Select City</option>';
-
-  const cities = [...new Set(
-    venues
-      .filter(v => !state || v.state === state)
-      .map(v => v.city)
-  )].sort();
-
-  cities.forEach(city => {
-    const option = document.createElement("option");
-    option.value = city;
-    option.textContent = city;
-    cityFilter.appendChild(option);
-  });
-
-  renderVenues();
-}
-
-function renderVenues() {
-  const grid = document.getElementById("venueGrid");
-
-  if (!grid) return;
-
-  const search = document.getElementById("searchFilter").value.toLowerCase();
-  const state = document.getElementById("stateFilter").value;
-  const city = document.getElementById("cityFilter").value;
-  const sport = document.getElementById("sportFilter").value;
-
-  const filtered = venues.filter(v =>
-    v.name.toLowerCase().includes(search) &&
-    (!state || v.state === state) &&
-    (!city || v.city === city) &&
-    (!sport || v.sport === sport)
-  );
-
-  document.getElementById("venueCount").textContent =
-    filtered.length + " Stadiums";
-
-  grid.innerHTML = "";
-
-  if (filtered.length === 0) {
-    grid.innerHTML = "<p>No stadiums found.</p>";
-    return;
-  }
-
-  filtered.forEach(venue => {
-    const card = document.createElement("div");
-    card.className = "stadium-card";
-
-    card.innerHTML = `
-      <img src="${venue.image}" alt="${venue.name}"
-           onerror="this.style.display='none'">
-
-      <div class="stadium-card-content">
-        <h3>${venue.name}</h3>
-        <p>📍 ${venue.city}, ${venue.state}</p>
-        <p>🏆 ${venue.sport}</p>
-        <h3>₹${venue.price} onwards</h3>
-
-        <button type="button" class="book-btn">
-          Book Now
-        </button>
-      </div>
-    `;
-
-    card.querySelector("button").addEventListener("click", () => {
-      openBooking(venue.id);
+async function api(url, options = {}) {
+    const response = await fetch(API + url, {
+        headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {})
+        },
+        ...options
     });
 
-    grid.appendChild(card);
-  });
-}
+    const data = await response.json().catch(() => ({}));
 
-// ==========================================
-// OPEN BOOKING
-// ==========================================
-
-function openBooking(venueId) {
-  selectedVenue = venues.find(v => v.id === venueId);
-
-  if (!selectedVenue) return;
-
-  selectedSeats = [];
-  selectedSnacks = [];
-
-  document.getElementById("modalVenueName").textContent =
-    selectedVenue.name;
-
-  document.getElementById("bookingForm").reset();
-
-  document.getElementById("bookingModal").style.display = "flex";
-
-  const dateInput = document.getElementById("bookingDate");
-
-  const today = new Date();
-  const localDate = [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, "0"),
-    String(today.getDate()).padStart(2, "0")
-  ].join("-");
-
-  dateInput.min = localDate;
-
-  renderSeatCategories();
-  renderSeats();
-  renderSnacks();
-  updateTotal();
-  createStadium3D();
-}
-
-// ==========================================
-// SEAT CATEGORIES
-// ==========================================
-
-function renderSeatCategories() {
-  const container = document.getElementById("seatCategoryInfo");
-
-  container.innerHTML = seatCategories.map(category => `
-    <div class="seat-category">
-      <strong>${category.name}</strong>
-      <span>₹${category.price}</span>
-    </div>
-  `).join("");
-}
-
-// ==========================================
-// SEAT AVAILABILITY
-// ==========================================
-
-function getBookedSeats() {
-  if (!selectedVenue) return [];
-
-  const date = document.getElementById("bookingDate").value;
-  const slot = document.getElementById("bookingSlot").value;
-
-  if (!date || !slot) return [];
-
-  return getBookings()
-    .filter(b =>
-      b.venueId === selectedVenue.id &&
-      b.date === date &&
-      b.slot === slot &&
-      b.status !== "Cancelled"
-    )
-    .flatMap(b => b.seats);
-}
-
-function renderSeats() {
-  const grid = document.getElementById("seatGrid");
-
-  if (!grid || !selectedVenue) return;
-
-  const bookedSeats = getBookedSeats();
-
-  grid.innerHTML = "";
-
-  seatCategories.forEach(category => {
-    const heading = document.createElement("h4");
-    heading.textContent = category.name + " - ₹" + category.price;
-    grid.appendChild(heading);
-
-    const row = document.createElement("div");
-    row.className = "seat-row";
-
-    for (let i = 1; i <= 10; i++) {
-      const seatId = category.name + "-" + i;
-
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = i;
-      button.className = "seat";
-
-      if (bookedSeats.includes(seatId)) {
-        button.disabled = true;
-        button.classList.add("booked");
-      }
-
-      if (selectedSeats.includes(seatId)) {
-        button.classList.add("selected");
-      }
-
-      button.addEventListener("click", () => {
-        toggleSeat(seatId);
-      });
-
-      row.appendChild(button);
+    if (!response.ok) {
+        throw new Error(data.error || data.message || "Request failed");
     }
 
-    grid.appendChild(row);
-  });
-
-  updateSelectedSeats();
+    return data;
 }
 
-function toggleSeat(seatId) {
-  if (selectedSeats.includes(seatId)) {
-    selectedSeats = selectedSeats.filter(s => s !== seatId);
-  } else {
-    selectedSeats.push(seatId);
-  }
+function showMessage(message, type = "success") {
+    let box = document.getElementById("appMessage");
 
-  renderSeats();
-  updateTotal();
+    if (!box) {
+        box = document.createElement("div");
+        box.id = "appMessage";
+        document.body.appendChild(box);
+    }
+
+    box.className = "app-message " + type;
+    box.textContent = message;
+    box.style.display = "block";
+
+    clearTimeout(window.messageTimer);
+    window.messageTimer = setTimeout(() => {
+        box.style.display = "none";
+    }, 4000);
 }
 
-function updateSelectedSeats() {
-  document.getElementById("selectedSeats").textContent =
-    selectedSeats.length ? selectedSeats.join(", ") : "None";
+function money(amount) {
+    return "₹" + (Number(amount || 0) / 100).toFixed(2);
 }
 
-// ==========================================
-// SNACK MENU
-// ==========================================
+function getValue(id) {
+    return document.getElementById(id)?.value?.trim() || "";
+}
 
-function renderSnacks() {
-  const menu = document.getElementById("snackMenu");
+function setText(id, value) {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+}
 
-  menu.innerHTML = "";
+function setHTML(id, value) {
+    const element = document.getElementById(id);
+    if (element) element.innerHTML = value;
+}
 
-  snacks.forEach(snack => {
-    const item = document.createElement("div");
-    item.className = "snack-item";
+// ----------------------------------
+// CUSTOMER BOOKING
+// ----------------------------------
 
-    item.innerHTML = `
-      <span>${snack.emoji} ${snack.name}</span>
-      <strong>₹${snack.price}</strong>
-      <button type="button">Add</button>
-    `;
+async function createBooking() {
+    try {
+        const name = getValue("customerName");
+        const email = getValue("customerEmail");
+        const phone = getValue("customerPhone");
+        const stadium = getValue("stadium");
+        const date = getValue("bookingDate");
+        const slot = getValue("bookingSlot");
+        const amount = Number(getValue("bookingAmount"));
 
-    item.querySelector("button").addEventListener("click", () => {
-      const existing = selectedSnacks.find(s => s.id === snack.id);
-
-      if (existing) {
-        existing.quantity++;
-      } else {
-        selectedSnacks.push({
-          ...snack,
-          quantity: 1
-        });
-      }
-
-      renderSnacks();
-      updateTotal();
-    });
-
-    const quantity = selectedSnacks.find(s => s.id === snack.id);
-
-    if (quantity) {
-      item.querySelector("button").textContent =
-        "Added: " + quantity.quantity;
-
-      item.querySelector("button").addEventListener("contextmenu", e => {
-        e.preventDefault();
-        quantity.quantity--;
-
-        if (quantity.quantity <= 0) {
-          selectedSnacks = selectedSnacks.filter(s => s.id !== snack.id);
+        if (!name || !email || !phone || !stadium || !date || !slot) {
+            showMessage("Please fill in all booking details.", "error");
+            return;
         }
 
-        renderSnacks();
-        updateTotal();
-      });
+        if (!Number.isFinite(amount) || amount <= 0) {
+            showMessage("Enter a valid booking amount.", "error");
+            return;
+        }
+
+        const result = await api("/api/create-order", {
+            method: "POST",
+            body: JSON.stringify({
+                customer_name: name,
+                customer_email: email,
+                customer_phone: phone,
+                stadium: stadium,
+                booking_date: date,
+                booking_slot: slot,
+                amount: Math.round(amount * 100)
+            })
+        });
+
+        if (!result.order_id || !result.key_id) {
+            throw new Error("Payment gateway details are missing.");
+        }
+
+        if (typeof Razorpay === "undefined") {
+            throw new Error("Razorpay checkout did not load. Refresh the page.");
+        }
+
+        const paymentOptions = {
+            key: result.key_id,
+            amount: result.amount,
+            currency: result.currency || "INR",
+            name: "SLN SportsBook",
+            description: "Stadium Booking",
+            order_id: result.order_id,
+
+            handler: async function (payment) {
+                try {
+                    const verified = await api("/api/verify-payment", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            booking_id: result.booking_id,
+                            razorpay_order_id: payment.razorpay_order_id,
+                            razorpay_payment_id: payment.razorpay_payment_id,
+                            razorpay_signature: payment.razorpay_signature
+                        })
+                    });
+
+                    showMessage(
+                        verified.message || "Payment verified successfully."
+                    );
+
+                    await loadCustomerBookings();
+                } catch (error) {
+                    showMessage(error.message, "error");
+                }
+            },
+
+            modal: {
+                ondismiss: function () {
+                    showMessage("Payment window closed.", "error");
+                }
+            },
+
+            prefill: {
+                name: name,
+                email: email,
+                contact: phone
+            },
+
+            theme: {
+                color: "#b7ef59"
+            }
+        };
+
+        const checkout = new Razorpay(paymentOptions);
+
+        checkout.on("payment.failed", function (event) {
+            showMessage(
+                event.error?.description || "Payment failed.",
+                "error"
+            );
+        });
+
+        checkout.open();
+
+    } catch (error) {
+        showMessage(error.message, "error");
     }
-
-    menu.appendChild(item);
-  });
 }
 
-// ==========================================
-// TOTAL CALCULATION
-// ==========================================
-
-function getSeatTotal() {
-  return selectedSeats.reduce((total, seat) => {
-    const category = seat.split("-")[0];
-    const data = seatCategories.find(c => c.name === category);
-    return total + (data ? data.price : 0);
-  }, 0);
-}
-
-function getSnackTotal() {
-  return selectedSnacks.reduce((total, snack) => {
-    return total + snack.price * snack.quantity;
-  }, 0);
-}
-
-function updateTotal() {
-  const seatTotal = getSeatTotal();
-  const snackTotal = getSnackTotal();
-
-  document.getElementById("seatTotal").textContent =
-    "₹" + seatTotal;
-
-  document.getElementById("snackTotal").textContent =
-    "₹" + snackTotal;
-
-  document.getElementById("grandTotal").textContent =
-    "₹" + (seatTotal + snackTotal);
-}
-
-// ==========================================
-// CONFIRM BOOKING
-// ==========================================
-
-document.getElementById("bookingForm").addEventListener("submit", function(e) {
-  e.preventDefault();
-
-  if (!selectedVenue) {
-    alert("Please select a stadium.");
-    return;
-  }
-
-  if (selectedSeats.length === 0) {
-    alert("Please select at least one seat.");
-    return;
-  }
-
-  const name = document.getElementById("customerName").value.trim();
-  const email = document.getElementById("customerEmail").value.trim();
-  const phone = document.getElementById("customerPhone").value.trim();
-  const date = document.getElementById("bookingDate").value;
-  const slot = document.getElementById("bookingSlot").value;
-  const payment = document.getElementById("payment").value;
-
-  if (!name || !email || !phone || !date || !slot || !payment) {
-    alert("Please fill all booking details.");
-    return;
-  }
-
-  if (!/^[0-9]{10}$/.test(phone)) {
-    alert("Enter a valid 10-digit phone number.");
-    return;
-  }
-
-  const bookedSeats = getBookedSeats();
-
-  if (selectedSeats.some(seat => bookedSeats.includes(seat))) {
-    alert("Some seats are already booked. Please select again.");
-    renderSeats();
-    return;
-  }
-
-  const seatTotal = getSeatTotal();
-  const snackTotal = getSnackTotal();
-
-  const booking = {
-    id: "SLN" + Date.now(),
-    venueId: selectedVenue.id,
-    stadium: selectedVenue.name,
-    state: selectedVenue.state,
-    city: selectedVenue.city,
-    sport: selectedVenue.sport,
-    name,
-    email,
-    phone,
-    date,
-    slot,
-    seats: [...selectedSeats],
-    snacks: JSON.parse(JSON.stringify(selectedSnacks)),
-    payment,
-    seatTotal,
-    snackTotal,
-    total: seatTotal + snackTotal,
-    refundAmount: Math.round((seatTotal + snackTotal) * 0.5),
-    refundStatus: "None",
-    status: "Confirmed",
-    createdAt: new Date().toISOString()
-  };
-
-  const bookings = getBookings();
-  bookings.push(booking);
-  saveBookings(bookings);
-
-  currentBooking = booking;
-
-  document.getElementById("bookingModal").style.display = "none";
-
-  showTicket(booking);
-
-  document.getElementById("confirmationModal").style.display = "flex";
-
-  renderVenues();
-});
-
-// ==========================================
-// TICKET AND QR CODE
-// ==========================================
-
-function showTicket(booking) {
-  const ticket = document.getElementById("ticketArea");
-
-  ticket.innerHTML = `
-    <div class="ticket">
-      <h2>🎟 SLN SPORTSBOOK</h2>
-      <h3>Booking Confirmation</h3>
-
-      <p><strong>Ticket ID:</strong> ${booking.id}</p>
-      <p><strong>Customer:</strong> ${booking.name}</p>
-      <p><strong>Stadium:</strong> ${booking.stadium}</p>
-      <p><strong>Location:</strong> ${booking.city}, ${booking.state}</p>
-      <p><strong>Sport:</strong> ${booking.sport}</p>
-      <p><strong>Date:</strong> ${booking.date}</p>
-      <p><strong>Time:</strong> ${booking.slot}</p>
-      <p><strong>Seats:</strong> ${booking.seats.join(", ")}</p>
-      <p><strong>Payment:</strong> ${booking.payment}</p>
-      <h3>Total: ₹${booking.total}</h3>
-      <p>Status: ${booking.status}</p>
-    </div>
-  `;
-
-  const qr = document.getElementById("qrCode");
-  qr.innerHTML = "";
-
-  if (typeof QRCode !== "undefined") {
-    new QRCode(qr, {
-      text: JSON.stringify({
-        ticket: booking.id,
-        stadium: booking.stadium,
-        date: booking.date,
-        slot: booking.slot,
-        seats: booking.seats
-      }),
-      width: 180,
-      height: 180
-    });
-  } else {
-    qr.textContent = "QR library unavailable. Ticket ID: " + booking.id;
-  }
-}
-
-// ==========================================
+// ----------------------------------
 // CUSTOMER BOOKING HISTORY
-// ==========================================
+// ----------------------------------
 
-function renderBookings() {
-  const bookings = getBookings();
+async function loadCustomerBookings() {
+    try {
+        const email = getValue("customerLookupEmail") ||
+                      getValue("customerEmail");
 
-  document.getElementById("totalBookings").textContent =
-    bookings.length;
+        if (!email) {
+            showMessage("Enter your booking email.", "error");
+            return;
+        }
 
-  const list = document.getElementById("bookingList");
+        const result = await api(
+            "/api/customer-bookings?email=" + encodeURIComponent(email)
+        );
 
-  list.innerHTML = "";
+        const bookings = result.bookings || [];
+        const container = document.getElementById("bookingList");
 
-  if (!bookings.length) {
-    list.innerHTML = "<p>No bookings found.</p>";
-    return;
-  }
+        if (!container) return;
 
-  [...bookings].reverse().forEach(booking => {
-    const card = document.createElement("div");
-    card.className = "booking-card";
+        container.innerHTML = "";
 
-    card.innerHTML = `
-      <h3>${booking.stadium}</h3>
-      <p>Ticket: ${booking.id}</p>
-      <p>Customer: ${booking.name}</p>
-      <p>Date: ${booking.date}</p>
-      <p>Time: ${booking.slot}</p>
-      <p>Seats: ${booking.seats.join(", ")}</p>
-      <p>Total: ₹${booking.total}</p>
-      <p>Booking Status: ${booking.status}</p>
-      <p>Refund Status: ${booking.refundStatus}</p>
+        if (!bookings.length) {
+            container.textContent = "No bookings found.";
+            return;
+        }
 
-      <button type="button" class="refund-btn"
-        ${booking.refundStatus !== "None" || booking.status === "Cancelled" ? "disabled" : ""}>
-        Request 50% Refund
-      </button>
-    `;
+        bookings.forEach(booking => {
+            const card = document.createElement("div");
+            card.className = "booking-card";
 
-    card.querySelector(".refund-btn").addEventListener("click", () => {
-      requestRefund(booking.id);
-    });
+            const title = document.createElement("h3");
+            title.textContent = booking.stadium || "Stadium booking";
 
-    list.appendChild(card);
-  });
+            const details = document.createElement("p");
+            details.textContent =
+                `Booking: ${booking.id} | Date: ${booking.booking_date} | ` +
+                `Amount: ${money(booking.amount)} | Status: ${booking.status}`;
+
+            card.append(title, details);
+
+            if (String(booking.status).toUpperCase() === "PAID") {
+                const refundButton = document.createElement("button");
+                refundButton.textContent = "Request 50% Refund";
+                refundButton.className = "btn btn-refund";
+
+                refundButton.addEventListener("click", () => {
+                    openRefundDialog(booking.id);
+                });
+
+                card.appendChild(refundButton);
+            }
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        showMessage(error.message, "error");
+    }
 }
 
-// ==========================================
-// REFUND REQUEST - 50%
-// ==========================================
+// ----------------------------------
+// REFUND REQUEST
+// ----------------------------------
 
-function requestRefund(bookingId) {
-  const bookings = getBookings();
+let selectedRefundBooking = null;
 
-  const booking = bookings.find(b => b.id === bookingId);
+function openRefundDialog(bookingId) {
+    selectedRefundBooking = bookingId;
 
-  if (!booking) return;
+    const dialog = document.getElementById("refundDialog");
 
-  if (booking.refundStatus !== "None") {
-    alert("Refund request already submitted.");
-    return;
-  }
+    if (dialog && typeof dialog.showModal === "function") {
+        dialog.showModal();
+        return;
+    }
 
-  const confirmed = confirm(
-    "Your refund request will be for 50% of ₹" +
-    booking.total +
-    " = ₹" + booking.refundAmount +
-    ". Submit request?"
-  );
+    const method = prompt(
+        "Enter refund method: razorpay or manual_upi"
+    );
 
-  if (!confirmed) return;
-
-  booking.refundStatus = "Pending Admin Approval";
-
-  saveBookings(bookings);
-
-  alert("Refund request submitted successfully.");
-
-  renderBookings();
+    if (method) {
+        requestRefund(method);
+    }
 }
 
-// ==========================================
+async function requestRefund(method) {
+    try {
+        if (!selectedRefundBooking) {
+            throw new Error("Select a valid booking.");
+        }
+
+        if (!["razorpay", "manual_upi"].includes(method)) {
+            throw new Error("Invalid refund method.");
+        }
+
+        const result = await api("/api/refund-request", {
+            method: "POST",
+            body: JSON.stringify({
+                booking_id: selectedRefundBooking,
+                refund_method: method
+            })
+        });
+
+        showMessage(
+            result.message || "50% refund request submitted successfully."
+        );
+
+        const dialog = document.getElementById("refundDialog");
+        if (dialog?.open) dialog.close();
+
+        selectedRefundBooking = null;
+        await loadCustomerBookings();
+
+    } catch (error) {
+        showMessage(error.message, "error");
+    }
+}
+
+// ----------------------------------
 // ADMIN LOGIN
-// ==========================================
+// ----------------------------------
 
-function openAdmin() {
-  const password = prompt("Enter Admin Password:");
+async function adminLogin() {
+    try {
+        const password = getValue("adminPassword");
 
-  if (password !== ADMIN_PASSWORD) {
-    alert("Incorrect admin password.");
-    showPage("home");
-    return;
-  }
+        if (!password) {
+            showMessage("Enter admin password.", "error");
+            return;
+        }
 
-  renderAdmin();
-}
+        await api("/api/admin/login", {
+            method: "POST",
+            body: JSON.stringify({ password })
+        });
 
-// ==========================================
-// ADMIN DASHBOARD
-// ==========================================
+        showMessage("Admin login successful.");
+        await loadAdminRefunds();
 
-function renderAdmin() {
-  const bookings = getBookings();
-
-  const pending = bookings.filter(
-    b => b.refundStatus === "Pending Admin Approval"
-  );
-
-  const approved = bookings.filter(
-    b => b.refundStatus === "Approved"
-  );
-
-  document.getElementById("pendingRefundCount").textContent =
-    pending.length;
-
-  document.getElementById("approvedRefundCount").textContent =
-    approved.length;
-
-  document.getElementById("totalRefundAmount").textContent =
-    "₹" + approved.reduce((sum, b) => sum + b.refundAmount, 0);
-
-  // All bookings
-  const adminList = document.getElementById("adminList");
-
-  adminList.innerHTML = "";
-
-  bookings.forEach(booking => {
-    const item = document.createElement("div");
-    item.className = "booking-card";
-
-    item.innerHTML = `
-      <h3>${booking.stadium}</h3>
-      <p>Booking ID: ${booking.id}</p>
-      <p>Customer: ${booking.name}</p>
-      <p>Phone: ${booking.phone}</p>
-      <p>Date: ${booking.date}</p>
-      <p>Amount: ₹${booking.total}</p>
-      <p>Status: ${booking.status}</p>
-    `;
-
-    adminList.appendChild(item);
-  });
-
-  // Refund table
-  const table = document.getElementById("refundTable");
-
-  table.innerHTML = "";
-
-  bookings.filter(b => b.refundStatus !== "None").forEach(booking => {
-    const row = document.createElement("tr");
-
-    row.innerHTML = `
-      <td>${booking.id}</td>
-      <td>${booking.name}</td>
-      <td>${booking.stadium}</td>
-      <td>₹${booking.total}</td>
-      <td>₹${booking.refundAmount}</td>
-      <td>${booking.refundStatus}</td>
-      <td></td>
-    `;
-
-    const actionCell = row.lastElementChild;
-
-    if (booking.refundStatus === "Pending Admin Approval") {
-      const approveButton = document.createElement("button");
-      approveButton.textContent = "Approve";
-      approveButton.type = "button";
-
-      approveButton.addEventListener("click", () => {
-        approveRefund(booking.id);
-      });
-
-      actionCell.appendChild(approveButton);
-
-    } else {
-      actionCell.textContent = "No action";
+    } catch (error) {
+        showMessage(error.message, "error");
     }
-
-    table.appendChild(row);
-  });
 }
 
-// ==========================================
-// ADMIN APPROVES REFUND
-// ==========================================
+// ----------------------------------
+// ADMIN REFUND DASHBOARD
+// ----------------------------------
 
-function approveRefund(bookingId) {
-  const bookings = getBookings();
+async function loadAdminRefunds() {
+    try {
+        const result = await api("/api/admin/refunds");
+        const refunds = result.refunds || [];
 
-  const booking = bookings.find(b => b.id === bookingId);
+        const table = document.getElementById("refundTable");
+        if (!table) return;
 
-  if (!booking) return;
+        table.innerHTML = "";
 
-  if (booking.refundStatus !== "Pending Admin Approval") {
-    alert("This refund is not pending.");
-    return;
-  }
+        refunds.forEach(refund => {
+            const row = document.createElement("tr");
 
-  const confirmed = confirm(
-    "Approve 50% refund of ₹" + booking.refundAmount + "?"
-  );
+            const values = [
+                refund.id,
+                refund.booking_id,
+                refund.customer_name,
+                money(refund.refund_amount),
+                refund.refund_method,
+                refund.status
+            ];
 
-  if (!confirmed) return;
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "";
+                row.appendChild(cell);
+            });
 
-  booking.refundStatus = "Approved";
+            const actionCell = document.createElement("td");
 
-  saveBookings(bookings);
+            if (refund.status === "PENDING") {
+                const processButton = document.createElement("button");
+                processButton.textContent =
+                    refund.refund_method === "razorpay"
+                        ? "Process Razorpay Refund"
+                        : "Enter UTR";
 
-  alert(
-    "Refund approved. Amount: ₹" +
-    booking.refundAmount +
-    ". Please process the actual payment separately."
-  );
+                processButton.className = "btn btn-primary";
 
-  renderAdmin();
-}
+                processButton.addEventListener("click", () => {
+                    processAdminRefund(refund.id, refund.refund_method);
+                });
 
-// ==========================================
-// SIMPLE 3D STADIUM VIEW
-// ==========================================
+                actionCell.appendChild(processButton);
+            } else {
+                actionCell.textContent = "No action";
+            }
 
-let stadiumScene = null;
-let stadiumRenderer = null;
-let stadiumAnimation = null;
+            row.appendChild(actionCell);
+            table.appendChild(row);
+        });
 
-function createStadium3D() {
-  const container = document.getElementById("stadium360");
+        setText("pendingRefundCount",
+            refunds.filter(r => r.status === "PENDING").length);
 
-  if (!container || typeof THREE === "undefined") {
-    if (container) {
-      container.textContent = "3D preview unavailable.";
+        setText("approvedRefundCount",
+            refunds.filter(r =>
+                ["PROCESSED", "PAID_MANUAL"].includes(r.status)
+            ).length);
+
+        setText("totalRefundAmount",
+            money(refunds.reduce((sum, r) => {
+                return sum + (
+                    ["PROCESSED", "PAID_MANUAL"].includes(r.status)
+                        ? Number(r.refund_amount || 0)
+                        : 0
+                );
+            }, 0)));
+
+    } catch (error) {
+        showMessage(error.message, "error");
     }
-    return;
-  }
-
-  if (stadiumAnimation) {
-    cancelAnimationFrame(stadiumAnimation);
-    stadiumAnimation = null;
-  }
-
-  if (stadiumRenderer) {
-    stadiumRenderer.dispose();
-    stadiumRenderer = null;
-  }
-
-  container.innerHTML = "";
-
-  const width = Math.max(container.clientWidth, 280);
-  const height = 260;
-
-  stadiumScene = new THREE.Scene();
-  stadiumScene.background = new THREE.Color(0x17251d);
-
-  const camera = new THREE.PerspectiveCamera(
-    45,
-    width / height,
-    0.1,
-    1000
-  );
-
-  camera.position.set(12, 13, 16);
-
-  stadiumRenderer = new THREE.WebGLRenderer({ antialias: true });
-
-  stadiumRenderer.setSize(width, height);
-  stadiumRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-  container.appendChild(stadiumRenderer.domElement);
-
-  const light = new THREE.HemisphereLight(0xffffff, 0x334433, 2);
-  stadiumScene.add(light);
-
-  const groundGeometry = new THREE.PlaneGeometry(12, 8);
-  const groundMaterial = new THREE.MeshStandardMaterial({
-    color: 0x24843d
-  });
-
-  const ground = new THREE.Mesh(groundGeometry, groundMaterial);
-  ground.rotation.x = -Math.PI / 2;
-  stadiumScene.add(ground);
-
-  const lineMaterial = new THREE.MeshBasicMaterial({
-    color: 0xffffff
-  });
-
-  function makeLine(x, z, w, h) {
-    const line = new THREE.Mesh(
-      new THREE.BoxGeometry(w, 0.02, h),
-      lineMaterial
-    );
-
-    line.position.set(x, 0.03, z);
-    stadiumScene.add(line);
-  }
-
-  makeLine(0, -4, 12, 0.05);
-  makeLine(0, 4, 12, 0.05);
-  makeLine(-6, 0, 0.05, 8);
-  makeLine(6, 0, 0.05, 8);
-  makeLine(0, 0, 0.05, 8);
-  makeLine(0, 0, 6, 0.05);
-
-  const standMaterial = new THREE.MeshStandardMaterial({
-    color: 0x777777
-  });
-
-  [
-    [0, -5.3, 13, 1],
-    [0, 5.3, 13, 1],
-    [-7.3, 0, 1, 10],
-    [7.3, 0, 1, 10]
-  ].forEach(([x, z, w, h]) => {
-    const stand = new THREE.Mesh(
-      new THREE.BoxGeometry(w, 1.3, h),
-      standMaterial
-    );
-
-    stand.position.set(x, 0.6, z);
-    stadiumScene.add(stand);
-  });
-
-  if (THREE.OrbitControls) {
-    const controls = new THREE.OrbitControls(camera, stadiumRenderer.domElement);
-    controls.enableDamping = true;
-    controls.maxPolarAngle = Math.PI / 2.05;
-
-    function animate() {
-      stadiumAnimation = requestAnimationFrame(animate);
-      controls.update();
-      stadiumRenderer.render(stadiumScene, camera);
-    }
-
-    animate();
-
-  } else {
-    stadiumRenderer.render(stadiumScene, camera);
-  }
 }
 
-// ==========================================
-// EVENT LISTENERS
-// ==========================================
+// ----------------------------------
+// ADMIN PROCESS REFUND
+// ----------------------------------
 
-document.getElementById("searchFilter").addEventListener("input", renderVenues);
+async function processAdminRefund(refundId, method) {
+    try {
+        let endpoint = "/api/admin/process-razorpay-refund";
+        let body = { refund_id: refundId };
 
-document.getElementById("stateFilter").addEventListener("change", updateCities);
+        if (method === "manual_upi") {
+            const utr = prompt(
+                "Enter the UTR/reference number after completing the UPI transfer:"
+            );
 
-document.getElementById("cityFilter").addEventListener("change", renderVenues);
+            if (!utr || !utr.trim()) {
+                showMessage("UTR number is required.", "error");
+                return;
+            }
 
-document.getElementById("sportFilter").addEventListener("change", renderVenues);
+            endpoint = "/api/admin/mark-manual-refund-paid";
+            body = {
+                refund_id: refundId,
+                utr: utr.trim()
+            };
+        }
 
-document.getElementById("bookingDate").addEventListener("change", () => {
-  selectedSeats = [];
-  renderSeats();
-  updateTotal();
+        const result = await api(endpoint, {
+            method: "POST",
+            body: JSON.stringify(body)
+        });
+
+        showMessage(
+            result.message || "Refund processing request completed."
+        );
+
+        await loadAdminRefunds();
+
+    } catch (error) {
+        showMessage(error.message, "error");
+    }
+}
+
+// ----------------------------------
+// BUTTON CONNECTIONS
+// ----------------------------------
+
+document.addEventListener("DOMContentLoaded", () => {
+    const connect = (id, callback) => {
+        const element = document.getElementById(id);
+        if (element) element.addEventListener("click", callback);
+    };
+
+    connect("bookingSubmit", createBooking);
+    connect("loadBookingsBtn", loadCustomerBookings);
+    connect("adminLoginBtn", adminLogin);
+    connect("refreshRefundsBtn", loadAdminRefunds);
+
+    connect("razorpayRefundBtn", () => requestRefund("razorpay"));
+    connect("manualUpiRefundBtn", () => requestRefund("manual_upi"));
+
+    const closeButton = document.getElementById("closeRefundDialog");
+    closeButton?.addEventListener("click", () => {
+        document.getElementById("refundDialog")?.close();
+    });
 });
-
-document.getElementById("bookingSlot").addEventListener("change", () => {
-  selectedSeats = [];
-  renderSeats();
-  updateTotal();
-});
-
-// ==========================================
-// START APPLICATION
-// ==========================================
-
-function initializeApp() {
-  loadStates();
-  updateCities();
-  renderVenues();
-}
-
-initializeApp();
