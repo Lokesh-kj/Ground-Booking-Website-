@@ -1,346 +1,463 @@
 
-const states = [
-  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar",
-  "Chhattisgarh", "Goa", "Gujarat", "Haryana",
-  "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala",
-  "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya",
-  "Mizoram", "Nagaland", "Odisha", "Punjab",
-  "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana",
-  "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
-  "Andaman and Nicobar Islands", "Chandigarh",
-  "Dadra and Nagar Haveli and Daman and Diu",
-  "Delhi", "Jammu and Kashmir", "Ladakh",
-  "Lakshadweep", "Puducherry"
-];
+/* ==========================================
+   SLN SPORTSBOOK - COMPLETE APP.JS
+========================================== */
 
-const venues = [
-  {id:1,name:"M. Chinnaswamy Stadium",city:"Bengaluru",state:"Karnataka",sport:"Cricket",price:200},
-  {id:2,name:"Kanteerava Stadium",city:"Bengaluru",state:"Karnataka",sport:"Football",price:250},
-  {id:3,name:"Sree Kanteerava Indoor Stadium",city:"Bengaluru",state:"Karnataka",sport:"Basketball",price:200},
-  {id:4,name:"Jawaharlal Nehru Stadium",city:"Kochi",state:"Kerala",sport:"Football",price:250},
-  {id:5,name:"Wankhede Stadium",city:"Mumbai",state:"Maharashtra",sport:"Cricket",price:300},
-  {id:6,name:"Eden Gardens",city:"Kolkata",state:"West Bengal",sport:"Cricket",price:300},
-  {id:7,name:"Narendra Modi Stadium",city:"Ahmedabad",state:"Gujarat",sport:"Cricket",price:350},
-  {id:8,name:"Arun Jaitley Stadium",city:"Delhi",state:"Delhi",sport:"Cricket",price:300},
-  {id:9,name:"M. A. Chidambaram Stadium",city:"Chennai",state:"Tamil Nadu",sport:"Cricket",price:300},
-  {id:10,name:"Rajiv Gandhi Stadium",city:"Hyderabad",state:"Telangana",sport:"Cricket",price:250},
-  {id:11,name:"Sawai Mansingh Stadium",city:"Jaipur",state:"Rajasthan",sport:"Cricket",price:250},
-  {id:12,name:"Indira Gandhi Athletic Stadium",city:"Guwahati",state:"Assam",sport:"Football",price:200}
-];
+const ADMIN_PASSWORD = "loki1030";
 
-const snacks = [
-  {id:"popcorn",name:"Popcorn",price:80,emoji:"🍿"},
-  {id:"burger",name:"Burger",price:120,emoji:"🍔"},
-  {id:"sandwich",name:"Sandwich",price:100,emoji:"🥪"},
-  {id:"pizza",name:"Pizza",price:180,emoji:"🍕"},
-  {id:"chips",name:"Chips",price:40,emoji:"🍟"},
-  {id:"water",name:"Water Bottle",price:20,emoji:"💧"},
-  {id:"juice",name:"Fruit Juice",price:60,emoji:"🧃"},
-  {id:"coffee",name:"Coffee",price:50,emoji:"☕"}
-];
-
-const seatCategories = {
-  GENERAL: {price:200,rows:["A","B","C","D"]},
-  PREMIUM: {price:350,rows:["E","F","G"]},
-  VIP: {price:500,rows:["H","I"]}
-};
+const STORAGE_KEY = "slnSportsBookings";
 
 let selectedVenue = null;
 let selectedSeats = [];
-let selectedSection = "GENERAL";
-let snackQuantities = {};
+let selectedSnacks = [];
 let currentBooking = null;
 
-const ADMIN_PASSWORD = "loki1030";
-let adminUnlocked = false;
+// ==========================================
+// STADIUM DATA
+// ==========================================
 
-let scene, camera, renderer, controls, stadiumAnimation;
-let stadiumInitialized = false;
+const venues = [
+  {
+    id: 1,
+    name: "M. Chinnaswamy Stadium",
+    state: "Karnataka",
+    city: "Bengaluru",
+    sport: "Cricket",
+    price: 200,
+    image: "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=900"
+  },
+  {
+    id: 2,
+    name: "Sree Kanteerava Stadium",
+    state: "Karnataka",
+    city: "Bengaluru",
+    sport: "Football",
+    price: 150,
+    image: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=900"
+  },
+  {
+    id: 3,
+    name: "Jawaharlal Nehru Stadium",
+    state: "Kerala",
+    city: "Kochi",
+    sport: "Football",
+    price: 180,
+    image: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=900"
+  },
+  {
+    id: 4,
+    name: "Eden Gardens",
+    state: "West Bengal",
+    city: "Kolkata",
+    sport: "Cricket",
+    price: 250,
+    image: "https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=900"
+  },
+  {
+    id: 5,
+    name: "Indira Gandhi Arena",
+    state: "Delhi",
+    city: "New Delhi",
+    sport: "Badminton",
+    price: 120,
+    image: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=900"
+  },
+  {
+    id: 6,
+    name: "Jawaharlal Nehru Stadium",
+    state: "Tamil Nadu",
+    city: "Chennai",
+    sport: "Multi-Sport",
+    price: 220,
+    image: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=900"
+  }
+];
 
-// ---------------- STORAGE ----------------
+// ==========================================
+// SEAT AND SNACK DATA
+// ==========================================
+
+const seatCategories = [
+  { name: "GENERAL", price: 100 },
+  { name: "PREMIUM", price: 200 },
+  { name: "VIP", price: 350 }
+];
+
+const snacks = [
+  { id: "popcorn", name: "Popcorn", price: 80, emoji: "🍿" },
+  { id: "burger", name: "Burger", price: 120, emoji: "🍔" },
+  { id: "pizza", name: "Pizza", price: 180, emoji: "🍕" },
+  { id: "drink", name: "Cold Drink", price: 50, emoji: "🥤" },
+  { id: "fries", name: "French Fries", price: 90, emoji: "🍟" },
+  { id: "sandwich", name: "Sandwich", price: 100, emoji: "🥪" }
+];
+
+// ==========================================
+// STORAGE
+// ==========================================
 
 function getBookings() {
   try {
-    return JSON.parse(localStorage.getItem("sportsBookings") || "[]");
-  } catch (error) {
-    console.error("Could not read bookings:", error);
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch {
     return [];
   }
 }
 
 function saveBookings(bookings) {
-  localStorage.setItem("sportsBookings", JSON.stringify(bookings));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
 }
 
-function money(amount) {
-  return "₹" + Number(amount || 0).toFixed(2);
+// ==========================================
+// PAGE NAVIGATION
+// ==========================================
+
+function showPage(pageId) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  const page = document.getElementById(pageId);
+
+  if (page) {
+    page.classList.add("active");
+  }
+
+  if (pageId === "bookings") {
+    renderBookings();
+  }
+
+  if (pageId === "admin") {
+    openAdmin();
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
-}
+// ==========================================
+// STADIUM FILTERS
+// ==========================================
 
-// ---------------- STATE AND CITY FILTERS ----------------
+function loadStates() {
+  const stateFilter = document.getElementById("stateFilter");
 
-function populateStates() {
-  const select = document.getElementById("stateFilter");
-  if (!select) return;
+  if (!stateFilter) return;
 
-  select.innerHTML = '<option value="">All States</option>';
-
-  states.forEach(state => {
+  [...new Set(venues.map(v => v.state))].sort().forEach(state => {
     const option = document.createElement("option");
     option.value = state;
     option.textContent = state;
-    select.appendChild(option);
+    stateFilter.appendChild(option);
   });
 }
 
 function updateCities() {
   const state = document.getElementById("stateFilter").value;
+  const cityFilter = document.getElementById("cityFilter");
+
+  cityFilter.innerHTML = '<option value="">Select City</option>';
 
   const cities = [...new Set(
     venues
       .filter(v => !state || v.state === state)
       .map(v => v.city)
-  )];
-
-  const citySelect = document.getElementById("cityFilter");
-
-  citySelect.innerHTML = '<option value="">All Cities</option>';
+  )].sort();
 
   cities.forEach(city => {
     const option = document.createElement("option");
     option.value = city;
     option.textContent = city;
-    citySelect.appendChild(option);
+    cityFilter.appendChild(option);
   });
 
   renderVenues();
 }
 
 function renderVenues() {
+  const grid = document.getElementById("venueGrid");
+
+  if (!grid) return;
+
   const search = document.getElementById("searchFilter").value.toLowerCase();
   const state = document.getElementById("stateFilter").value;
   const city = document.getElementById("cityFilter").value;
   const sport = document.getElementById("sportFilter").value;
 
   const filtered = venues.filter(v =>
+    v.name.toLowerCase().includes(search) &&
     (!state || v.state === state) &&
     (!city || v.city === city) &&
-    (!sport || v.sport === sport) &&
-    v.name.toLowerCase().includes(search)
+    (!sport || v.sport === sport)
   );
 
   document.getElementById("venueCount").textContent =
-    `${filtered.length} stadiums found`;
+    filtered.length + " Stadiums";
 
-  document.getElementById("venueGrid").innerHTML =
-    filtered.map(v => `
-      <article class="venue-card">
-        <div class="venue-icon">🏟️</div>
-        <h3>${escapeHTML(v.name)}</h3>
-        <p>📍 ${escapeHTML(v.city)}, ${escapeHTML(v.state)}</p>
-        <p>🏆 ${escapeHTML(v.sport)}</p>
-        <p>Starting from ${money(v.price)}</p>
-        <button class="primary" onclick="openBooking(${v.id})">
-          Book Now
-        </button>
-      </article>
-    `).join("") || "<p>No stadiums found.</p>";
-}
+  grid.innerHTML = "";
 
-// ---------------- BOOKING MODAL ----------------
-
-function openBooking(id) {
-  selectedVenue = venues.find(v => v.id === id);
-
-  if (!selectedVenue) {
-    alert("Stadium not found.");
+  if (filtered.length === 0) {
+    grid.innerHTML = "<p>No stadiums found.</p>";
     return;
   }
 
+  filtered.forEach(venue => {
+    const card = document.createElement("div");
+    card.className = "stadium-card";
+
+    card.innerHTML = `
+      <img src="${venue.image}" alt="${venue.name}"
+           onerror="this.style.display='none'">
+
+      <div class="stadium-card-content">
+        <h3>${venue.name}</h3>
+        <p>📍 ${venue.city}, ${venue.state}</p>
+        <p>🏆 ${venue.sport}</p>
+        <h3>₹${venue.price} onwards</h3>
+
+        <button type="button" class="book-btn">
+          Book Now
+        </button>
+      </div>
+    `;
+
+    card.querySelector("button").addEventListener("click", () => {
+      openBooking(venue.id);
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+// ==========================================
+// OPEN BOOKING
+// ==========================================
+
+function openBooking(venueId) {
+  selectedVenue = venues.find(v => v.id === venueId);
+
+  if (!selectedVenue) return;
+
   selectedSeats = [];
-  snackQuantities = {};
-  selectedSection = "GENERAL";
+  selectedSnacks = [];
 
   document.getElementById("modalVenueName").textContent =
     selectedVenue.name;
 
   document.getElementById("bookingForm").reset();
 
+  document.getElementById("bookingModal").style.display = "flex";
+
   const dateInput = document.getElementById("bookingDate");
-  dateInput.min = new Date().toISOString().split("T")[0];
 
+  const today = new Date();
+  const localDate = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+  ].join("-");
+
+  dateInput.min = localDate;
+
+  renderSeatCategories();
   renderSeats();
-  renderSnackMenu();
-  updateSummary();
-
-  document.getElementById("bookingModal").classList.add("show");
-
-  setTimeout(initStadium360, 100);
+  renderSnacks();
+  updateTotal();
+  createStadium3D();
 }
 
-function closeModal() {
-  document.getElementById("bookingModal").classList.remove("show");
+// ==========================================
+// SEAT CATEGORIES
+// ==========================================
+
+function renderSeatCategories() {
+  const container = document.getElementById("seatCategoryInfo");
+
+  container.innerHTML = seatCategories.map(category => `
+    <div class="seat-category">
+      <strong>${category.name}</strong>
+      <span>₹${category.price}</span>
+    </div>
+  `).join("");
 }
 
-function closeConfirmation() {
-  document.getElementById("confirmationModal").classList.remove("show");
-}
-
-// ---------------- SEAT BOOKING ----------------
-
-function getSeatNames() {
-  return seatCategories[selectedSection].rows.flatMap(row =>
-    Array.from({length:8}, (_,i) =>
-      `${selectedSection}-${row}${i+1}`
-    )
-  );
-}
-
-function getSeatPrice(seat) {
-  return seatCategories[seat.split("-")[0]].price;
-}
+// ==========================================
+// SEAT AVAILABILITY
+// ==========================================
 
 function getBookedSeats() {
-  const bookings = getBookings();
+  if (!selectedVenue) return [];
 
   const date = document.getElementById("bookingDate").value;
   const slot = document.getElementById("bookingSlot").value;
 
-  if (!date || !slot || !selectedVenue) return [];
+  if (!date || !slot) return [];
 
-  return bookings
+  return getBookings()
     .filter(b =>
       b.venueId === selectedVenue.id &&
       b.date === date &&
-      b.slot === slot
+      b.slot === slot &&
+      b.status !== "Cancelled"
     )
-    .flatMap(b => b.seats || []);
-}
-
-function changeSeatSection(section) {
-  if (!seatCategories[section]) return;
-
-  selectedSection = section;
-  renderSeats();
+    .flatMap(b => b.seats);
 }
 
 function renderSeats() {
-  const booked = getBookedSeats();
+  const grid = document.getElementById("seatGrid");
 
-  document.getElementById("seatCategoryInfo").textContent =
-    `${selectedSection} section - ${money(seatCategories[selectedSection].price)} per seat`;
+  if (!grid || !selectedVenue) return;
 
-  document.getElementById("seatGrid").innerHTML =
-    getSeatNames().map(seat => {
-      const isBooked = booked.includes(seat);
-      const isSelected = selectedSeats.includes(seat);
+  const bookedSeats = getBookedSeats();
 
-      return `
-        <button type="button"
-          class="seat ${isBooked ? "booked" : isSelected ? "selected" : ""}"
-          ${isBooked ? "disabled" : ""}
-          onclick="toggleSeat('${seat}')">
-          ${seat.split("-")[1]}
-        </button>
-      `;
-    }).join("");
+  grid.innerHTML = "";
 
-  updateSeatDisplay();
-}
+  seatCategories.forEach(category => {
+    const heading = document.createElement("h4");
+    heading.textContent = category.name + " - ₹" + category.price;
+    grid.appendChild(heading);
 
-function toggleSeat(seat) {
-  if (selectedSeats.includes(seat)) {
-    selectedSeats = selectedSeats.filter(s => s !== seat);
-  } else {
-    if (selectedSeats.length >= 10) {
-      alert("Maximum 10 seats per booking.");
-      return;
+    const row = document.createElement("div");
+    row.className = "seat-row";
+
+    for (let i = 1; i <= 10; i++) {
+      const seatId = category.name + "-" + i;
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = i;
+      button.className = "seat";
+
+      if (bookedSeats.includes(seatId)) {
+        button.disabled = true;
+        button.classList.add("booked");
+      }
+
+      if (selectedSeats.includes(seatId)) {
+        button.classList.add("selected");
+      }
+
+      button.addEventListener("click", () => {
+        toggleSeat(seatId);
+      });
+
+      row.appendChild(button);
     }
 
-    selectedSeats.push(seat);
+    grid.appendChild(row);
+  });
+
+  updateSelectedSeats();
+}
+
+function toggleSeat(seatId) {
+  if (selectedSeats.includes(seatId)) {
+    selectedSeats = selectedSeats.filter(s => s !== seatId);
+  } else {
+    selectedSeats.push(seatId);
   }
 
   renderSeats();
-  updateSummary();
+  updateTotal();
 }
 
-function updateSeatDisplay() {
+function updateSelectedSeats() {
   document.getElementById("selectedSeats").textContent =
-    selectedSeats.length
-      ? "Selected: " + selectedSeats.join(", ")
-      : "No seats selected";
+    selectedSeats.length ? selectedSeats.join(", ") : "None";
 }
 
-// ---------------- SNACK ORDERING ----------------
+// ==========================================
+// SNACK MENU
+// ==========================================
 
-function renderSnackMenu() {
-  document.getElementById("snackMenu").innerHTML =
-    snacks.map(s => `
-      <div class="snack-item">
-        <strong>${s.emoji} ${escapeHTML(s.name)}</strong>
-        <p>${money(s.price)}</p>
+function renderSnacks() {
+  const menu = document.getElementById("snackMenu");
 
-        <input type="number"
-          min="0"
-          max="20"
-          value="${snackQuantities[s.id] || 0}"
-          aria-label="${escapeHTML(s.name)} quantity"
-          onchange="setSnackQuantity('${s.id}',this.value)">
-      </div>
-    `).join("");
+  menu.innerHTML = "";
+
+  snacks.forEach(snack => {
+    const item = document.createElement("div");
+    item.className = "snack-item";
+
+    item.innerHTML = `
+      <span>${snack.emoji} ${snack.name}</span>
+      <strong>₹${snack.price}</strong>
+      <button type="button">Add</button>
+    `;
+
+    item.querySelector("button").addEventListener("click", () => {
+      const existing = selectedSnacks.find(s => s.id === snack.id);
+
+      if (existing) {
+        existing.quantity++;
+      } else {
+        selectedSnacks.push({
+          ...snack,
+          quantity: 1
+        });
+      }
+
+      renderSnacks();
+      updateTotal();
+    });
+
+    const quantity = selectedSnacks.find(s => s.id === snack.id);
+
+    if (quantity) {
+      item.querySelector("button").textContent =
+        "Added: " + quantity.quantity;
+
+      item.querySelector("button").addEventListener("contextmenu", e => {
+        e.preventDefault();
+        quantity.quantity--;
+
+        if (quantity.quantity <= 0) {
+          selectedSnacks = selectedSnacks.filter(s => s.id !== snack.id);
+        }
+
+        renderSnacks();
+        updateTotal();
+      });
+    }
+
+    menu.appendChild(item);
+  });
 }
 
-function setSnackQuantity(id, value) {
-  const quantity = Math.max(
-    0,
-    Math.min(20, Math.floor(Number(value) || 0))
-  );
+// ==========================================
+// TOTAL CALCULATION
+// ==========================================
 
-  snackQuantities[id] = quantity;
-  updateSummary();
+function getSeatTotal() {
+  return selectedSeats.reduce((total, seat) => {
+    const category = seat.split("-")[0];
+    const data = seatCategories.find(c => c.name === category);
+    return total + (data ? data.price : 0);
+  }, 0);
 }
 
-function getSelectedSnacks() {
-  return snacks
-    .filter(s => snackQuantities[s.id] > 0)
-    .map(s => ({
-      id:s.id,
-      name:s.name,
-      price:s.price,
-      quantity:snackQuantities[s.id]
-    }));
+function getSnackTotal() {
+  return selectedSnacks.reduce((total, snack) => {
+    return total + snack.price * snack.quantity;
+  }, 0);
 }
 
-// ---------------- PRICE SUMMARY ----------------
+function updateTotal() {
+  const seatTotal = getSeatTotal();
+  const snackTotal = getSnackTotal();
 
-function updateSummary() {
-  const seatTotal = selectedSeats.reduce(
-    (sum, seat) => sum + getSeatPrice(seat), 0
-  );
+  document.getElementById("seatTotal").textContent =
+    "₹" + seatTotal;
 
-  const snackTotal = getSelectedSnacks().reduce(
-    (sum, snack) => sum + snack.price * snack.quantity, 0
-  );
+  document.getElementById("snackTotal").textContent =
+    "₹" + snackTotal;
 
-  document.getElementById("seatTotal").textContent = money(seatTotal);
-  document.getElementById("snackTotal").textContent = money(snackTotal);
   document.getElementById("grandTotal").textContent =
-    money(seatTotal + snackTotal);
+    "₹" + (seatTotal + snackTotal);
 }
 
-// ---------------- COMPLETE BOOKING ----------------
-
-document.getElementById("bookingDate").addEventListener("change", renderSeats);
-document.getElementById("bookingSlot").addEventListener("change", renderSeats);
+// ==========================================
+// CONFIRM BOOKING
+// ==========================================
 
 document.getElementById("bookingForm").addEventListener("submit", function(e) {
   e.preventDefault();
@@ -355,589 +472,491 @@ document.getElementById("bookingForm").addEventListener("submit", function(e) {
     return;
   }
 
+  const name = document.getElementById("customerName").value.trim();
+  const email = document.getElementById("customerEmail").value.trim();
+  const phone = document.getElementById("customerPhone").value.trim();
   const date = document.getElementById("bookingDate").value;
   const slot = document.getElementById("bookingSlot").value;
-  const today = new Date().toISOString().split("T")[0];
+  const payment = document.getElementById("payment").value;
 
-  if (!date || date < today || !slot) {
-    alert("Please select a valid booking date and time.");
+  if (!name || !email || !phone || !date || !slot || !payment) {
+    alert("Please fill all booking details.");
     return;
   }
 
-  const bookings = getBookings();
+  if (!/^[0-9]{10}$/.test(phone)) {
+    alert("Enter a valid 10-digit phone number.");
+    return;
+  }
 
-  const booked = bookings
-    .filter(b =>
-      b.venueId === selectedVenue.id &&
-      b.date === date &&
-      b.slot === slot
-    )
-    .flatMap(b => b.seats || []);
+  const bookedSeats = getBookedSeats();
 
-  if (selectedSeats.some(seat => booked.includes(seat))) {
-    alert("One or more seats have already been booked. Please select again.");
+  if (selectedSeats.some(seat => bookedSeats.includes(seat))) {
+    alert("Some seats are already booked. Please select again.");
     renderSeats();
     return;
   }
 
-  const seatTotal = selectedSeats.reduce(
-    (sum, seat) => sum + getSeatPrice(seat), 0
-  );
-
-  const snacksOrdered = getSelectedSnacks();
-
-  const snackTotal = snacksOrdered.reduce(
-    (sum, s) => sum + s.price * s.quantity, 0
-  );
+  const seatTotal = getSeatTotal();
+  const snackTotal = getSnackTotal();
 
   const booking = {
-    id:"SB" + Date.now(),
-    venueId:selectedVenue.id,
-    venue:selectedVenue.name,
-    city:selectedVenue.city,
-    state:selectedVenue.state,
-    customer:document.getElementById("customerName").value.trim(),
-    email:document.getElementById("customerEmail").value.trim(),
-    phone:document.getElementById("customerPhone").value.trim(),
+    id: "SLN" + Date.now(),
+    venueId: selectedVenue.id,
+    stadium: selectedVenue.name,
+    state: selectedVenue.state,
+    city: selectedVenue.city,
+    sport: selectedVenue.sport,
+    name,
+    email,
+    phone,
     date,
     slot,
-    seats:[...selectedSeats],
-    snacks:snacksOrdered,
-    total:seatTotal + snackTotal,
-    payment:document.getElementById("payment").value,
-    createdAt:new Date().toISOString(),
-    refundStatus:null,
-    refundAmount:0
+    seats: [...selectedSeats],
+    snacks: JSON.parse(JSON.stringify(selectedSnacks)),
+    payment,
+    seatTotal,
+    snackTotal,
+    total: seatTotal + snackTotal,
+    refundAmount: Math.round((seatTotal + snackTotal) * 0.5),
+    refundStatus: "None",
+    status: "Confirmed",
+    createdAt: new Date().toISOString()
   };
 
-  if (!booking.customer || !booking.email || !booking.phone) {
-    alert("Please fill all customer details.");
-    return;
-  }
-
+  const bookings = getBookings();
   bookings.push(booking);
   saveBookings(bookings);
 
   currentBooking = booking;
 
-  closeModal();
-  generateTicket(booking);
+  document.getElementById("bookingModal").style.display = "none";
 
-  document.getElementById("confirmationModal").classList.add("show");
+  showTicket(booking);
 
-  renderBookings();
+  document.getElementById("confirmationModal").style.display = "flex";
+
+  renderVenues();
 });
 
-// ---------------- QR TICKET ----------------
+// ==========================================
+// TICKET AND QR CODE
+// ==========================================
 
-function generateTicket(booking) {
-  document.getElementById("ticketArea").innerHTML = `
-    <div class="booking-card">
-      <h3>🏟️ SportsBook Ticket</h3>
-      <p><b>Booking ID:</b> ${escapeHTML(booking.id)}</p>
-      <p><b>Name:</b> ${escapeHTML(booking.customer)}</p>
-      <p><b>Stadium:</b> ${escapeHTML(booking.venue)}</p>
-      <p><b>Location:</b> ${escapeHTML(booking.city)}</p>
-      <p><b>Date:</b> ${escapeHTML(booking.date)}</p>
-      <p><b>Time:</b> ${escapeHTML(booking.slot)}</p>
-      <p><b>Seats:</b> ${escapeHTML((booking.seats || []).join(", "))}</p>
-      <p><b>Snacks:</b> ${escapeHTML(
-        (booking.snacks || []).map(s =>
-          `${s.name} x ${s.quantity}`
-        ).join(", ") || "None"
-      )}</p>
-      <h3>Total: ${money(booking.total)}</h3>
-      <p>Payment: ${escapeHTML(booking.payment)}</p>
-      <p>Demo ticket - not an official stadium admission pass.</p>
+function showTicket(booking) {
+  const ticket = document.getElementById("ticketArea");
+
+  ticket.innerHTML = `
+    <div class="ticket">
+      <h2>🎟 SLN SPORTSBOOK</h2>
+      <h3>Booking Confirmation</h3>
+
+      <p><strong>Ticket ID:</strong> ${booking.id}</p>
+      <p><strong>Customer:</strong> ${booking.name}</p>
+      <p><strong>Stadium:</strong> ${booking.stadium}</p>
+      <p><strong>Location:</strong> ${booking.city}, ${booking.state}</p>
+      <p><strong>Sport:</strong> ${booking.sport}</p>
+      <p><strong>Date:</strong> ${booking.date}</p>
+      <p><strong>Time:</strong> ${booking.slot}</p>
+      <p><strong>Seats:</strong> ${booking.seats.join(", ")}</p>
+      <p><strong>Payment:</strong> ${booking.payment}</p>
+      <h3>Total: ₹${booking.total}</h3>
+      <p>Status: ${booking.status}</p>
     </div>
   `;
 
   const qr = document.getElementById("qrCode");
   qr.innerHTML = "";
 
-  if (window.QRCode) {
+  if (typeof QRCode !== "undefined") {
     new QRCode(qr, {
-      text:JSON.stringify({
-        bookingId:booking.id,
-        venue:booking.venue,
-        date:booking.date,
-        seats:booking.seats
+      text: JSON.stringify({
+        ticket: booking.id,
+        stadium: booking.stadium,
+        date: booking.date,
+        slot: booking.slot,
+        seats: booking.seats
       }),
-      width:150,
-      height:150
+      width: 180,
+      height: 180
     });
   } else {
-    qr.textContent = "QR library could not load.";
+    qr.textContent = "QR library unavailable. Ticket ID: " + booking.id;
   }
 }
 
-function printTicket() {
-  const content = document.getElementById("ticketArea").innerHTML;
-  const qr = document.getElementById("qrCode").innerHTML;
-  const win = window.open("", "_blank");
-
-  if (!win) {
-    alert("Allow pop-ups to print your ticket.");
-    return;
-  }
-
-  win.document.write(`
-    <html>
-      <head>
-        <title>SportsBook Ticket</title>
-        <style>
-          body{font-family:Arial;padding:30px}
-          .booking-card{border:1px solid #ccc;padding:20px;border-radius:12px}
-        </style>
-      </head>
-      <body>${content}${qr}</body>
-    </html>
-  `);
-
-  win.document.close();
-  win.focus();
-  win.print();
-}
-
-// ---------------- CUSTOMER BOOKING HISTORY ----------------
+// ==========================================
+// CUSTOMER BOOKING HISTORY
+// ==========================================
 
 function renderBookings() {
   const bookings = getBookings();
 
-  document.getElementById("bookingList").innerHTML =
-    bookings.length ? bookings.map(b => `
-      <div class="booking-card">
-        <h3>${escapeHTML(b.venue)}</h3>
-        <p>Booking ID: ${escapeHTML(b.id)}</p>
-        <p>${escapeHTML(b.date)} | ${escapeHTML(b.slot)}</p>
-        <p>Seats: ${escapeHTML((b.seats || []).join(", "))}</p>
-        <h3>${money(b.total)}</h3>
-
-        <p><b>Refund Status:</b>
-          ${escapeHTML(b.refundStatus || "Not Requested")}
-        </p>
-
-        ${b.refundStatus ? `
-          <p><b>Refund Amount:</b> ${money(b.refundAmount)}</p>
-        ` : ""}
-
-        <button onclick="reprintTicket('${escapeHTML(b.id)}')">
-          View Ticket
-        </button>
-
-        <button
-          onclick="requestRefund('${escapeHTML(b.id)}')"
-          ${b.refundStatus ? "disabled" : ""}>
-          Request 50% Refund
-        </button>
-      </div>
-    `).join("") : "<p>No bookings yet.</p>";
-
   document.getElementById("totalBookings").textContent =
     bookings.length;
 
-  document.getElementById("adminList").innerHTML =
-    bookings.map(b => `
-      <div class="booking-card">
-        <b>${escapeHTML(b.id)}</b> -
-        ${escapeHTML(b.customer)}
-        <p>
-          ${escapeHTML(b.venue)} |
-          ${escapeHTML(b.date)} |
-          ${money(b.total)}
-        </p>
-        <p>Refund: ${escapeHTML(b.refundStatus || "Not Requested")}</p>
-      </div>
-    `).join("") || "<p>No bookings available.</p>";
+  const list = document.getElementById("bookingList");
 
-  if (document.getElementById("refundTable")) {
-    renderRefundRequests();
-  }
-}
+  list.innerHTML = "";
 
-function reprintTicket(id) {
-  const booking = getBookings().find(b => b.id === id);
-
-  if (!booking) {
-    alert("Booking not found.");
+  if (!bookings.length) {
+    list.innerHTML = "<p>No bookings found.</p>";
     return;
   }
 
-  currentBooking = booking;
-  generateTicket(booking);
+  [...bookings].reverse().forEach(booking => {
+    const card = document.createElement("div");
+    card.className = "booking-card";
 
-  document.getElementById("confirmationModal").classList.add("show");
+    card.innerHTML = `
+      <h3>${booking.stadium}</h3>
+      <p>Ticket: ${booking.id}</p>
+      <p>Customer: ${booking.name}</p>
+      <p>Date: ${booking.date}</p>
+      <p>Time: ${booking.slot}</p>
+      <p>Seats: ${booking.seats.join(", ")}</p>
+      <p>Total: ₹${booking.total}</p>
+      <p>Booking Status: ${booking.status}</p>
+      <p>Refund Status: ${booking.refundStatus}</p>
+
+      <button type="button" class="refund-btn"
+        ${booking.refundStatus !== "None" || booking.status === "Cancelled" ? "disabled" : ""}>
+        Request 50% Refund
+      </button>
+    `;
+
+    card.querySelector(".refund-btn").addEventListener("click", () => {
+      requestRefund(booking.id);
+    });
+
+    list.appendChild(card);
+  });
 }
 
-// ---------------- CUSTOMER REFUND REQUEST ----------------
+// ==========================================
+// REFUND REQUEST - 50%
+// ==========================================
 
-function requestRefund(id) {
+function requestRefund(bookingId) {
   const bookings = getBookings();
-  const booking = bookings.find(b => b.id === id);
 
-  if (!booking) {
-    alert("Booking not found.");
+  const booking = bookings.find(b => b.id === bookingId);
+
+  if (!booking) return;
+
+  if (booking.refundStatus !== "None") {
+    alert("Refund request already submitted.");
     return;
   }
-
-  if (booking.refundStatus) {
-    alert("Refund request has already been submitted.");
-    return;
-  }
-
-  const refundAmount = Number(booking.total) * 0.50;
 
   const confirmed = confirm(
-    "REQUEST 50% REFUND\n\n" +
-    "Booking ID: " + booking.id + "\n" +
-    "Customer: " + booking.customer + "\n" +
-    "Original Amount: " + money(booking.total) + "\n" +
-    "Refund Amount: " + money(refundAmount) + "\n\n" +
-    "Submit refund request?"
+    "Your refund request will be for 50% of ₹" +
+    booking.total +
+    " = ₹" + booking.refundAmount +
+    ". Submit request?"
   );
 
   if (!confirmed) return;
 
-  booking.refundAmount = refundAmount;
   booking.refundStatus = "Pending Admin Approval";
-  booking.refundRequestedAt = new Date().toLocaleString();
 
   saveBookings(bookings);
 
-  alert(
-    "Refund request submitted successfully!\n\n" +
-    "Refund Amount: " + money(refundAmount) + "\n" +
-    "Status: Pending Admin Approval"
-  );
+  alert("Refund request submitted successfully.");
 
   renderBookings();
 }
 
-// ---------------- ADMIN REFUND MANAGEMENT ----------------
+// ==========================================
+// ADMIN LOGIN
+// ==========================================
 
-function renderRefundRequests() {
+function openAdmin() {
+  const password = prompt("Enter Admin Password:");
+
+  if (password !== ADMIN_PASSWORD) {
+    alert("Incorrect admin password.");
+    showPage("home");
+    return;
+  }
+
+  renderAdmin();
+}
+
+// ==========================================
+// ADMIN DASHBOARD
+// ==========================================
+
+function renderAdmin() {
   const bookings = getBookings();
 
-  const requests = bookings.filter(b =>
-    b.refundStatus === "Pending Admin Approval" ||
-    b.refundStatus === "Approved"
-  );
-
-  const pending = requests.filter(
+  const pending = bookings.filter(
     b => b.refundStatus === "Pending Admin Approval"
   );
 
-  const approved = requests.filter(
+  const approved = bookings.filter(
     b => b.refundStatus === "Approved"
   );
 
-  const totalApproved = approved.reduce(
-    (sum,b) => sum + Number(b.refundAmount || 0), 0
-  );
+  document.getElementById("pendingRefundCount").textContent =
+    pending.length;
 
-  const pendingElement = document.getElementById("pendingRefundCount");
-  const approvedElement = document.getElementById("approvedRefundCount");
-  const totalElement = document.getElementById("totalRefundAmount");
+  document.getElementById("approvedRefundCount").textContent =
+    approved.length;
 
-  if (pendingElement) pendingElement.textContent = pending.length;
-  if (approvedElement) approvedElement.textContent = approved.length;
-  if (totalElement) totalElement.textContent = money(totalApproved);
+  document.getElementById("totalRefundAmount").textContent =
+    "₹" + approved.reduce((sum, b) => sum + b.refundAmount, 0);
 
+  // All bookings
+  const adminList = document.getElementById("adminList");
+
+  adminList.innerHTML = "";
+
+  bookings.forEach(booking => {
+    const item = document.createElement("div");
+    item.className = "booking-card";
+
+    item.innerHTML = `
+      <h3>${booking.stadium}</h3>
+      <p>Booking ID: ${booking.id}</p>
+      <p>Customer: ${booking.name}</p>
+      <p>Phone: ${booking.phone}</p>
+      <p>Date: ${booking.date}</p>
+      <p>Amount: ₹${booking.total}</p>
+      <p>Status: ${booking.status}</p>
+    `;
+
+    adminList.appendChild(item);
+  });
+
+  // Refund table
   const table = document.getElementById("refundTable");
-  if (!table) return;
 
-  table.innerHTML = requests.length
-    ? requests.map(b => `
-      <tr>
-        <td>${escapeHTML(b.id)}</td>
-        <td>${escapeHTML(b.customer)}</td>
-        <td>${escapeHTML(b.phone)}</td>
-        <td>${escapeHTML(b.venue)}</td>
-        <td>${money(b.total)}</td>
-        <td>${money(b.refundAmount)}</td>
-        <td>${escapeHTML(b.refundRequestedAt || "-")}</td>
-        <td>${escapeHTML(b.refundStatus)}</td>
-        <td>
-          ${
-            b.refundStatus === "Pending Admin Approval"
-              ? `<button class="primary"
-                  onclick="approveRefund('${escapeHTML(b.id)}')">
-                  Approve Refund
-                </button>`
-              : `<span>✔ Approved</span>`
-          }
-        </td>
-      </tr>
-    `).join("")
-    : `<tr><td colspan="9">No refund requests available.</td></tr>`;
+  table.innerHTML = "";
+
+  bookings.filter(b => b.refundStatus !== "None").forEach(booking => {
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+      <td>${booking.id}</td>
+      <td>${booking.name}</td>
+      <td>${booking.stadium}</td>
+      <td>₹${booking.total}</td>
+      <td>₹${booking.refundAmount}</td>
+      <td>${booking.refundStatus}</td>
+      <td></td>
+    `;
+
+    const actionCell = row.lastElementChild;
+
+    if (booking.refundStatus === "Pending Admin Approval") {
+      const approveButton = document.createElement("button");
+      approveButton.textContent = "Approve";
+      approveButton.type = "button";
+
+      approveButton.addEventListener("click", () => {
+        approveRefund(booking.id);
+      });
+
+      actionCell.appendChild(approveButton);
+
+    } else {
+      actionCell.textContent = "No action";
+    }
+
+    table.appendChild(row);
+  });
 }
 
-function approveRefund(id) {
-  if (!adminUnlocked) {
-    alert("Admin login required.");
-    return;
-  }
+// ==========================================
+// ADMIN APPROVES REFUND
+// ==========================================
 
+function approveRefund(bookingId) {
   const bookings = getBookings();
-  const booking = bookings.find(b => b.id === id);
 
-  if (!booking) {
-    alert("Booking not found.");
-    return;
-  }
+  const booking = bookings.find(b => b.id === bookingId);
+
+  if (!booking) return;
 
   if (booking.refundStatus !== "Pending Admin Approval") {
-    alert("This refund has already been processed.");
+    alert("This refund is not pending.");
     return;
   }
 
-  const refundAmount = Number(booking.total) * 0.50;
+  const confirmed = confirm(
+    "Approve 50% refund of ₹" + booking.refundAmount + "?"
+  );
 
-  if (!confirm(
-    "APPROVE 50% REFUND?\n\n" +
-    "Customer: " + booking.customer + "\n" +
-    "Booking ID: " + booking.id + "\n" +
-    "Original Amount: " + money(booking.total) + "\n" +
-    "Refund Amount: " + money(refundAmount) + "\n\n" +
-    "Confirm approval?"
-  )) return;
+  if (!confirmed) return;
 
-  booking.refundAmount = refundAmount;
   booking.refundStatus = "Approved";
-  booking.refundApprovedAt = new Date().toLocaleString();
-  booking.refundApprovedBy = "SLN SportsBook Admin";
 
   saveBookings(bookings);
 
   alert(
-    "REFUND APPROVED!\n\n" +
-    "Customer: " + booking.customer + "\n" +
-    "Refund: " + money(refundAmount) + "\n\n" +
-    "Please transfer the amount to the customer's account."
+    "Refund approved. Amount: ₹" +
+    booking.refundAmount +
+    ". Please process the actual payment separately."
   );
 
-  renderBookings();
-  renderRefundRequests();
+  renderAdmin();
 }
 
-// ---------------- DELETE BOOKINGS ----------------
+// ==========================================
+// SIMPLE 3D STADIUM VIEW
+// ==========================================
 
-function clearBookings() {
-  if (!adminUnlocked) {
-    const password = prompt("Enter Admin Password:");
+let stadiumScene = null;
+let stadiumRenderer = null;
+let stadiumAnimation = null;
 
-    if (password !== ADMIN_PASSWORD) {
-      alert("Incorrect password.");
-      return;
-    }
-
-    adminUnlocked = true;
-  }
-
-  if (!confirm("Delete all demo bookings on this browser?")) return;
-
-  saveBookings([]);
-  renderBookings();
-  renderVenues();
-}
-
-// ---------------- PAGE NAVIGATION ----------------
-
-function showPage(page) {
-  if (page === "admin" && !adminUnlocked) {
-    const password = prompt("Enter SLN SportsBook Admin Password:");
-
-    if (password !== ADMIN_PASSWORD) {
-      alert("Incorrect Admin Password! Access denied.");
-      return;
-    }
-
-    adminUnlocked = true;
-    alert("Admin login successful!");
-  }
-
-  const target = document.getElementById(page);
-
-  if (!target) {
-    alert("Page not found: " + page);
-    return;
-  }
-
-  document.querySelectorAll(".page").forEach(p =>
-    p.classList.remove("active")
-  );
-
-  target.classList.add("active");
-
-  if (page === "bookings" || page === "admin") {
-    renderBookings();
-  }
-
-  if (page === "admin") {
-    renderRefundRequests();
-  }
-
-  window.scrollTo(0,0);
-}
-
-// ---------------- 3D STADIUM VIEW ----------------
-
-function initStadium360() {
+function createStadium3D() {
   const container = document.getElementById("stadium360");
 
-  if (!container || !window.THREE) return;
-
-  if (!window.THREE.OrbitControls) {
-    container.textContent =
-      "3D controls library could not load. Check your internet connection.";
-    return;
-  }
-
-  if (renderer) {
-    if (renderer.domElement.parentNode !== container) {
-      container.appendChild(renderer.domElement);
+  if (!container || typeof THREE === "undefined") {
+    if (container) {
+      container.textContent = "3D preview unavailable.";
     }
-
-    resizeStadium360();
     return;
   }
 
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x10251c);
+  if (stadiumAnimation) {
+    cancelAnimationFrame(stadiumAnimation);
+    stadiumAnimation = null;
+  }
 
-  camera = new THREE.PerspectiveCamera(
-    55,
-    container.clientWidth / container.clientHeight,
+  if (stadiumRenderer) {
+    stadiumRenderer.dispose();
+    stadiumRenderer = null;
+  }
+
+  container.innerHTML = "";
+
+  const width = Math.max(container.clientWidth, 280);
+  const height = 260;
+
+  stadiumScene = new THREE.Scene();
+  stadiumScene.background = new THREE.Color(0x17251d);
+
+  const camera = new THREE.PerspectiveCamera(
+    45,
+    width / height,
     0.1,
     1000
   );
 
-  camera.position.set(0,14,24);
+  camera.position.set(12, 13, 16);
 
-  renderer = new THREE.WebGLRenderer({antialias:true});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-  renderer.setSize(container.clientWidth,container.clientHeight);
+  stadiumRenderer = new THREE.WebGLRenderer({ antialias: true });
 
-  container.appendChild(renderer.domElement);
+  stadiumRenderer.setSize(width, height);
+  stadiumRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-  controls = new THREE.OrbitControls(camera,renderer.domElement);
-  controls.enableDamping = true;
-  controls.minDistance = 12;
-  controls.maxDistance = 45;
-  controls.maxPolarAngle = Math.PI / 2.05;
+  container.appendChild(stadiumRenderer.domElement);
 
-  scene.add(
-    new THREE.HemisphereLight(0xffffff,0x263b2c,2)
-  );
+  const light = new THREE.HemisphereLight(0xffffff, 0x334433, 2);
+  stadiumScene.add(light);
 
-  const light = new THREE.DirectionalLight(0xffffff,2);
-  light.position.set(10,20,10);
-  scene.add(light);
-
-  const field = new THREE.Mesh(
-    new THREE.BoxGeometry(12,0.3,8),
-    new THREE.MeshStandardMaterial({color:0x238348})
-  );
-
-  field.position.y = 0;
-  scene.add(field);
-
-  const lineMaterial = new THREE.MeshBasicMaterial({
-    color:0xffffff
+  const groundGeometry = new THREE.PlaneGeometry(12, 8);
+  const groundMaterial = new THREE.MeshStandardMaterial({
+    color: 0x24843d
   });
 
-  function line(x,z,w,d) {
-    const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(w,0.04,d),
+  const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+  ground.rotation.x = -Math.PI / 2;
+  stadiumScene.add(ground);
+
+  const lineMaterial = new THREE.MeshBasicMaterial({
+    color: 0xffffff
+  });
+
+  function makeLine(x, z, w, h) {
+    const line = new THREE.Mesh(
+      new THREE.BoxGeometry(w, 0.02, h),
       lineMaterial
     );
 
-    mesh.position.set(x,0.17,z);
-    scene.add(mesh);
+    line.position.set(x, 0.03, z);
+    stadiumScene.add(line);
   }
 
-  line(0,0,0.06,8);
-  line(0,4,12,0.06);
-  line(0,-4,12,0.06);
-  line(6,0,0.06,8);
-  line(-6,0,0.06,8);
+  makeLine(0, -4, 12, 0.05);
+  makeLine(0, 4, 12, 0.05);
+  makeLine(-6, 0, 0.05, 8);
+  makeLine(6, 0, 0.05, 8);
+  makeLine(0, 0, 0.05, 8);
+  makeLine(0, 0, 6, 0.05);
 
-  const ringMaterial = new THREE.MeshStandardMaterial({
-    color:0x9cbf79,
-    side:THREE.DoubleSide
+  const standMaterial = new THREE.MeshStandardMaterial({
+    color: 0x777777
   });
 
-  for (let i=0;i<4;i++) {
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(9+i*1.5,0.45,8,80),
-      ringMaterial
+  [
+    [0, -5.3, 13, 1],
+    [0, 5.3, 13, 1],
+    [-7.3, 0, 1, 10],
+    [7.3, 0, 1, 10]
+  ].forEach(([x, z, w, h]) => {
+    const stand = new THREE.Mesh(
+      new THREE.BoxGeometry(w, 1.3, h),
+      standMaterial
     );
 
-    ring.rotation.x = Math.PI/2;
-    ring.position.y = 1+i*0.7;
-    scene.add(ring);
-  }
+    stand.position.set(x, 0.6, z);
+    stadiumScene.add(stand);
+  });
 
-  const roof = new THREE.Mesh(
-    new THREE.TorusGeometry(15,0.5,8,80),
-    new THREE.MeshStandardMaterial({color:0x344c40})
-  );
+  if (THREE.OrbitControls) {
+    const controls = new THREE.OrbitControls(camera, stadiumRenderer.domElement);
+    controls.enableDamping = true;
+    controls.maxPolarAngle = Math.PI / 2.05;
 
-  roof.rotation.x = Math.PI/2;
-  roof.position.y = 5;
-  scene.add(roof);
+    function animate() {
+      stadiumAnimation = requestAnimationFrame(animate);
+      controls.update();
+      stadiumRenderer.render(stadiumScene, camera);
+    }
 
-  function animate() {
-    stadiumAnimation = requestAnimationFrame(animate);
-    controls.update();
-    renderer.render(scene,camera);
-  }
+    animate();
 
-  animate();
-  stadiumInitialized = true;
-}
-
-function resizeStadium360() {
-  const container = document.getElementById("stadium360");
-
-  if (!renderer || !camera || !container) return;
-
-  const width = container.clientWidth;
-  const height = container.clientHeight;
-
-  if (!width || !height) return;
-
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
-  renderer.setSize(width,height);
-}
-
-function reset360View() {
-  if (!camera || !controls) return;
-
-  camera.position.set(0,14,24);
-  controls.target.set(0,0,0);
-  controls.update();
-}
-
-function change360View(view) {
-  if (!camera || !controls) return;
-
-  if (view === "top") {
-    camera.position.set(0,35,0.1);
   } else {
-    camera.position.set(0,8,28);
+    stadiumRenderer.render(stadiumScene, camera);
   }
-
-  controls.target.set(0,0,0);
-  controls.update();
 }
 
-window.addEventListener("resize",resizeStadium360);
+// ==========================================
+// EVENT LISTENERS
+// ==========================================
 
-// ---------------- INITIALIZE APP ----------------
+document.getElementById("searchFilter").addEventListener("input", renderVenues);
 
-populateStates();
-updateCities();
-renderVenues();
-renderBookings();
+document.getElementById("stateFilter").addEventListener("change", updateCities);
+
+document.getElementById("cityFilter").addEventListener("change", renderVenues);
+
+document.getElementById("sportFilter").addEventListener("change", renderVenues);
+
+document.getElementById("bookingDate").addEventListener("change", () => {
+  selectedSeats = [];
+  renderSeats();
+  updateTotal();
+});
+
+document.getElementById("bookingSlot").addEventListener("change", () => {
+  selectedSeats = [];
+  renderSeats();
+  updateTotal();
+});
+
+// ==========================================
+// START APPLICATION
+// ==========================================
+
+function initializeApp() {
+  loadStates();
+  updateCities();
+  renderVenues();
+}
+
+initializeApp();
