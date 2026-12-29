@@ -356,11 +356,12 @@ footer{text-align:center;padding:25px;color:#829087}
   <select id="paymentMethod" onchange="paymentChanged()">
    <option value="UPI">UPI Payment</option>
    <option value="Counter">Pay at Counter</option>
+<option valve="credit card">payment at credit card</option>
   </select>
 
   <div id="upiBox">
-   <input id="upiId" value="admin@hsuw133" readonly>
-   <p>Merchant UPI ID: admin@hsuw133</p>
+   <input id="upiId" value="8088228791@ibl" readonly>
+   <p>Merchant UPI ID: 8088228791@ibl</p>
    <button class="secondary" onclick="generatePaymentQR()">Generate UPI QR</button>
    <div id="paymentQR"></div>
    <p id="paymentMessage"></p>
